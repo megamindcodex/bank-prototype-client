@@ -1,0 +1,7 @@
+export { default as MenuIcon } from './MenuIcon.vue'
+export { default as HouseIcon } from './HouseIcon.vue'
+export { default as ChevronLeftIcon } from './ChevronLeftIcon.vue'
+export { default as SignupIcon } from './SignupIcon.vue'
+export { default as IconEyeSlash } from './IconEyeSlash.vue'
+export { default as IconEye } from './IconEye.vue'
+export { default as IconDollar } from './IconDollar.vue'
