@@ -6,14 +6,22 @@ export const useAccountStore = defineStore('account', () => {
   const totalTransactions = ref(0)
   const transactionHistories = ref([])
   const transactionDetails = ref(null)
-  const isBalanceVisible = ref(false)
 
-  function toggleBalanceVisibility() {
-    isBalanceVisible.value = !isBalanceVisible.value
+
+  async function createAccountRequest() {
+    const res = await http.post('/api/user/account', { type: 'CURRENT', currency: 'USD' })
+    return res.data
   }
+
+
   async function getAccountsRequest() {
     const res = await http.get('/api/user/accounts')
-    accounts.value = res.data
+    if (res.data.length === 0) {
+      const newAccount = await createAccountRequest()
+      accounts.value = [newAccount]
+    } else {
+      accounts.value = res.data
+    }
   }
 
   async function getTransactionHistoriesRequest(accountId) {
@@ -30,10 +38,12 @@ export const useAccountStore = defineStore('account', () => {
     // console.log(res.data)
   }
 
+
+
   async function transferRequest(payload) {
     const res = await http.post('/api/user/transfer', payload)
     return res.data
   }
 
-  return { accounts, transactionHistories, totalTransactions, transactionDetails, isBalanceVisible, toggleBalanceVisibility, getAccountsRequest, getTransactionHistoriesRequest, getTransactionDetailsRequest, transferRequest }
+  return { accounts, transactionHistories, totalTransactions, transactionDetails, getAccountsRequest, getTransactionHistoriesRequest, getTransactionDetailsRequest, createAccountRequest, transferRequest }
 })

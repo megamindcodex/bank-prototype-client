@@ -1,10 +1,19 @@
 <script setup>
-import SkeletonCardSummary from '@/components/skeletons/skeleton-CardSummary.vue'
+import HeroSection from '@/components/Landing-page/HeroSection.vue'
+import FeaturesSection from '@/components/Landing-page/FeaturesSection.vue'
+import HowItWorksSection from '@/components/Landing-page/HowItWorksSection.vue'
+import StatsSection from '@/components/Landing-page/StatsSection.vue'
+import CtaSection from '@/components/Landing-page/CtaSection.vue'
+import AppFooter from '@/components/AppFooter.vue'
 </script>
 
 <template>
-  <main class="p-6 flex flex-col gap-6">
-    <h1 class="text-2xl font-semibold">Landing</h1>
-    <!-- <SkeletonCardSummary /> -->
-  </main>
+  <div>
+    <HeroSection />
+    <FeaturesSection />
+    <HowItWorksSection />
+    <StatsSection />
+    <CtaSection />
+    <AppFooter />
+  </div>
 </template>

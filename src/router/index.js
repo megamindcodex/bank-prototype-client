@@ -88,6 +88,16 @@ const router = createRouter({
           component: () => import('../views/dashboard/DepositView.vue'),
         },
         {
+          path: 'deposit/fiat',
+          name: 'fiat-deposit',
+          component: () => import('../views/dashboard/FiatDepositView.vue'),
+        },
+        {
+          path: 'deposit/crypto',
+          name: 'crypto-deposit',
+          component: () => import('../views/dashboard/CryptoDepositView.vue'),
+        },
+        {
           path: 'profile',
           name: 'profile',
           component: () => import('../views/dashboard/ProfileView.vue'),

@@ -48,14 +48,16 @@ http.interceptors.response.use(
       code === 'INVALID_ACCESS_TOKEN' ||
       code === 'MISSING_ACCESS_TOKEN'
 
+    const onProtectedRoute = !!router.currentRoute.value.meta.requiresAuth
+
     if (code === 'SESSION_EXPIRED') {
-      router.push('/auth/login')
+      if (onProtectedRoute) router.push('/auth/login')
       throw new ApiError(data?.message ?? error.message, status, code)
     }
 
     if (shouldRefresh) {
       if (error.config._retry) {
-        router.push('/auth/login')
+        if (onProtectedRoute) router.push('/auth/login')
         throw new ApiError(data?.message ?? error.message, status, code)
       }
 
@@ -72,7 +74,7 @@ http.interceptors.response.use(
         return http.request(error.config)
 
       } catch {
-        router.push('/auth/login')
+        if (onProtectedRoute) router.push('/auth/login')
 
         throw new ApiError(data?.message ?? error.message, status, code)
       }

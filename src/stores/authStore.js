@@ -4,17 +4,18 @@ import http from '@/api/http.js'
 
 export const useAuthStore = defineStore('auth', () => {
   const token = ref(null)
+  const isAuthenticated = ref(false)
 
   async function signupRequest(payload) {
     const { data } = await http.post('/auth/register', payload, { _skipAuth: true })
+    isAuthenticated.value = true
     return data
   }
 
   async function signinRequest(payload) {
     const res = await http.post('/auth/login', payload, { _skipAuth: true })
-    console.log("login response data: ", res)
     token.value = res.data.accessToken
-    console.log("AccessToken: ", token.value)
+    isAuthenticated.value = true
     return res.data
   }
 
@@ -32,15 +33,24 @@ export const useAuthStore = defineStore('auth', () => {
     console.log('refreshing access token...')
     const res = await http.post('/auth/refresh', undefined, { _skipAuth: true })
     token.value = res.data.accessToken
+    isAuthenticated.value = true
+  }
+
+  async function logoutRequest() {
+    await http.post('/api/user/logout')
+    token.value = null
+    isAuthenticated.value = false
   }
 
   return {
     token,
+    isAuthenticated,
 
     signupRequest,
     signinRequest,
     resetCodeRequest,
     resetPasswordRequest,
     refreshTokenRequest,
+    logoutRequest,
   }
 })

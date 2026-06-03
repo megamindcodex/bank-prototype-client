@@ -1,41 +1,36 @@
 <script setup>
-import { useUserStore } from '@/stores/userStore'
-import { useAccountStore } from '@/stores/accountStore'
+import { onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
-import { computed, ref, provide, onMounted } from 'vue'
 import DashboardBreadcrumb from '@/components/DashboardBreadcrumb.vue'
+import { useUserStore } from '@/stores/userStore'
 
 const userStore = useUserStore()
-const { userData } = storeToRefs(userStore)
 const { getUserDataRequest } = userStore
-
-const dashboardDataLoading = ref(false)
-provide('dashboardDataLoading', dashboardDataLoading)
+const { userData, isUserDataLoading } = storeToRefs(userStore)
 
 onMounted(async () => {
-  if (!userData.value) {
+  try {
+    isUserDataLoading.value = true
     await getUserDataRequest()
+  } catch (err) {
+    console.error(err)
+  } finally {
+    isUserDataLoading.value = false
   }
 })
-
-const accountStore = useAccountStore()
-const { accounts } = storeToRefs(accountStore)
-
-const dashBordLoaded = computed(() => !!userData.value)
 </script>
 
 <template>
   <div class="flex flex-col gap-3 min-h-screen">
-    <Dialog
-      :visible="dashboardDataLoading"
-      :closable="false"
-      :modal="true"
-      position="center"
-      class="w-full"
+    <div
+      v-if="isUserDataLoading"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
     >
-      <ProgressBar mode="indeterminate" />
-    </Dialog>
+      <ProgressSpinner />
+    </div>
     <DashboardBreadcrumb />
-    <RouterView v-if="dashBordLoaded" />
+    <div class="w-full flex justify-center">
+      <RouterView v-if="!isUserDataLoading && userData" />
+    </div>
   </div>
 </template>

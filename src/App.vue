@@ -12,22 +12,23 @@ const toastInstance = useToast()
 
 const authStore = useAuthStore()
 const { refreshTokenRequest } = authStore
+const { isAuthenticated } = storeToRefs(authStore)
 
 const userStore = useUserStore()
 const { getUserDataRequest } = userStore
 const { userData } = storeToRefs(userStore)
 
 const route = useRoute()
-const hasUser = computed(() => !!userData.value)
-const isUserDataLoading = ref(true)
 
 const menu = ref(null)
 const menuItems = ref([
   { label: 'Dashboard', route: '/dashboard', name: 'dashboard-home' },
   { label: 'Q&A', route: '/qa', name: 'qa' },
   { label: 'Contact', route: '/contact', name: 'contact' },
-  { label: 'Profile', route: '/dashboard/profile', name: 'profile' },
+  { label: 'Profile', route: '/dashboard/profile', name: 'profile', mobileOnly: true },
 ])
+
+const desktopNavItems = computed(() => menuItems.value.filter(item => !item.mobileOnly))
 
 function toggle(event) {
   menu.value.toggle(event)
@@ -42,11 +43,8 @@ onMounted(async () => {
   try {
     await refreshTokenRequest()
     await getUserDataRequest()
-    console.log('userData: ', userData.value)
   } catch {
-    // no valid session — userData stays null, hasUser stays false
-  } finally {
-    isUserDataLoading.value = false
+    // no valid session — isAuthenticated stays false, userData stays null
   }
 })
 </script>
@@ -62,7 +60,7 @@ onMounted(async () => {
       <template #center>
         <div class="hidden md:flex gap-6">
           <RouterLink
-            v-for="item in menuItems"
+            v-for="item in desktopNavItems"
             :key="item.route"
             :to="item.route"
             class="text-sm font-medium hover:text-primary transition-colors"
@@ -80,7 +78,7 @@ onMounted(async () => {
         <!-- desktop: sign-in or avatar depending on session -->
         <div class="hidden md:flex p-4 items-center justify-center">
           <RouterLink
-            v-if="!hasUser"
+            v-if="!isAuthenticated || !userData"
             to="/auth/login"
             class="bg-red p-3 flex items-center justify-center gap-2 text-green-500 rounded"
           >
@@ -99,7 +97,18 @@ onMounted(async () => {
         <!-- Menu. This component is meant to be displayed on mobile devices -->
         <Menu ref="menu" :model="menuItems" popup>
           <template #item="{ item, props }">
-            <router-link v-if="item.route" v-slot="{ href, navigate }" :to="item.route" custom>
+            <!-- swap Profile item for Login when not authenticated -->
+            <RouterLink
+              v-if="item.label === 'Profile' && !isAuthenticated"
+              to="/auth/login"
+              v-bind="props.action"
+              class="border-t border-surface-200 flex items-center gap-2"
+            >
+              <SignupIcon :size="18" />
+              <span>Sign in</span>
+            </RouterLink>
+
+            <router-link v-else-if="item.route" v-slot="{ href, navigate }" :to="item.route" custom>
               <a
                 v-ripple
                 :href="href"
@@ -117,9 +126,7 @@ onMounted(async () => {
                   shape="circle"
                   size="small"
                 />
-                <span>{{
-                  item.label === 'Profile' ? userData?.profile?.firstName : item.label
-                }}</span>
+                <span>{{ item.label === 'Profile' ? userData?.profile?.firstName : item.label }}</span>
               </a>
             </router-link>
           </template>
@@ -128,12 +135,6 @@ onMounted(async () => {
       </template>
     </Toolbar>
     <Toast position="top-center" />
-    <div
-      v-if="isUserDataLoading"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
-    >
-      <ProgressSpinner />
-    </div>
-    <RouterView v-if="!route.meta.requiresAuth || !isUserDataLoading" />
+    <RouterView />
   </div>
 </template>

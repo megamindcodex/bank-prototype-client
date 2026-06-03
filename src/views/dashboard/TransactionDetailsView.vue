@@ -50,7 +50,8 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="p-4 flex flex-col gap-6">
+  <!-- <main class="w-full flex "> -->
+  <div class="w-full p-4 flex flex-col gap-6 max-w-2xl">
     <SkeletonTransactionDetails v-if="isLoadingTransactionDetails" />
 
     <template v-else-if="transactionDetails">
@@ -135,4 +136,5 @@ onMounted(async () => {
       </div>
     </template>
   </div>
+  <!-- </main> -->
 </template>
