@@ -26,39 +26,54 @@ http.interceptors.request.use((config) => {
 
 // defined once, outside — not recreated on every error
 http.interceptors.response.use(
+  // no envelope — the backend returns the flat payload directly, so callers use res.data as-is
   (res) => res,
 
   async (error) => {
     if (!error.response) {
+      console.log('Network error (no response received):', {
+        url: (error.config?.baseURL ?? '') + (error.config?.url ?? ''),
+        method: error.config?.method,
+        code: error.code,
+        message: error.message,
+      })
+
       if (error.code === 'ECONNABORTED') {
         throw new RequestTimeoutError(error.message)
       }
 
+
       throw new NetworkError(error.message)
     }
+
 
     const authStore = useAuthStore()
     const { token } = storeToRefs(authStore)
     const { refreshTokenRequest } = authStore
 
     const { status, data } = error.response
+    // error body is { code, message, details? } directly at the top level — no wrapper
     const code = data?.code
+    const message = data?.message
+    const details = data?.details
 
     const shouldRefresh =
-      code === 'INVALID_ACCESS_TOKEN' ||
-      code === 'MISSING_ACCESS_TOKEN'
+      code === 'ACCESS_TOKEN_EXPIRED' ||
+      code === 'ACCESS_TOKEN_INVALID' ||
+      code === 'ACCESS_TOKEN_MISSING'
 
     const onProtectedRoute = !!router.currentRoute.value.meta.requiresAuth
 
-    if (code === 'SESSION_EXPIRED') {
+    if (code === 'SESSION_NOT_FOUND') {
+      authStore.$reset()
       if (onProtectedRoute) router.push('/auth/login')
-      throw new ApiError(data?.message ?? error.message, status, code)
+      throw new ApiError(message ?? error.message, status, code)
     }
 
     if (shouldRefresh) {
       if (error.config._retry) {
         if (onProtectedRoute) router.push('/auth/login')
-        throw new ApiError(data?.message ?? error.message, status, code)
+        throw new ApiError(message ?? error.message, status, code)
       }
 
       error.config._retry = true
@@ -76,15 +91,17 @@ http.interceptors.response.use(
       } catch {
         if (onProtectedRoute) router.push('/auth/login')
 
-        throw new ApiError(data?.message ?? error.message, status, code)
+        throw new ApiError(message ?? error.message, status, code)
       }
     }
 
     if (code === 'VALIDATION_ERROR') {
-      throw new ApiError(data?.message ?? error.message, status, code, data?.issues)
+      throw new ApiError(message ?? error.message, status, code, details)
     }
 
-    throw new ApiError(data?.message ?? error.message, status, code)
+
+    console.log('API error:', { status, code, message, details })
+    throw new ApiError(message ?? error.message, status, code)
   }
 )
 

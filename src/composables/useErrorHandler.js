@@ -19,33 +19,15 @@ export function useErrorHandler() {
     return
   }
 
-  // function handleApiError(error) {
-  //   switch (error.code) {
-  //     default:
-  //       errorToast(error.message || 'An error occurred while processing your request. Please try again.')
-  //       console.error('[API Error]:', error)
-  //     case 'INVALID_ACCESS_TOKEN':
-  //       errorToast('Your session has expired. Please log in again.')
-  //       console.warn(`[API Error] ${error.code}: ${error.message}`)
-  //       break
-  //     case 'MISSING_ACCESS_TOKEN':
-  //       errorToast('Authentication error. Please log in again.')
-  //       console.warn(`[API Error] ${error.code}: ${error.message}`)
-  //       break
-  //     case 'SESSION_EXPIRED':
-  //       errorToast('Your session has expired. Please log in again.')
-  //       console.warn(`[API Error] ${error.code}: ${error.message}`)
-  //       break   
-  //   }
-  // }
-
   function handleApiError(error) {
     switch (error.code) {
-      case 'INVALID_ACCESS_TOKEN':
+      case 'ACCESS_TOKEN_EXPIRED':
+      case 'ACCESS_TOKEN_INVALID':
+      case 'SESSION_NOT_FOUND':
         errorToast('Your session has expired. Please log in again.')
         console.warn(`[API Error] ${error.code}: ${error.message}`)
         break
-      case 'MISSING_ACCESS_TOKEN':
+      case 'ACCESS_TOKEN_MISSING':
         errorToast('Authentication error. Please log in again.')
         console.warn(`[API Error] ${error.code}: ${error.message}`)
         break

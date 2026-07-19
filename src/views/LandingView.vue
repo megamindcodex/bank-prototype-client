@@ -1,8 +1,9 @@
 <script setup>
 import HeroSection from '@/components/Landing-page/HeroSection.vue'
-import FeaturesSection from '@/components/Landing-page/FeaturesSection.vue'
+import AboutSection from '@/components/Landing-page/AboutSection.vue'
+import ServicesSection from '@/components/Landing-page/ServicesSection.vue'
 import HowItWorksSection from '@/components/Landing-page/HowItWorksSection.vue'
-import StatsSection from '@/components/Landing-page/StatsSection.vue'
+import TestimonialsSection from '@/components/Landing-page/TestimonialsSection.vue'
 import CtaSection from '@/components/Landing-page/CtaSection.vue'
 import AppFooter from '@/components/AppFooter.vue'
 </script>
@@ -10,9 +11,10 @@ import AppFooter from '@/components/AppFooter.vue'
 <template>
   <div>
     <HeroSection />
-    <FeaturesSection />
+    <AboutSection />
+    <ServicesSection />
     <HowItWorksSection />
-    <StatsSection />
+    <TestimonialsSection />
     <CtaSection />
     <AppFooter />
   </div>

@@ -1,36 +1,37 @@
 <script setup>
 import { RouterLink } from 'vue-router'
 
-const links = [
-  { label: 'About', to: '/about' },
-  { label: 'Q&A', to: '/qa' },
-  { label: 'Contact', to: '/contact' },
+const siteLinks = [
+  { label: 'About Us', to: '/about' },
+  { label: 'Services', to: '/#services' },
+  { label: 'Become a Member', to: '/auth/register' },
 ]
 </script>
 
 <template>
-  <footer class="py-10 px-6 border-t" style="border-color: var(--p-surface-200)">
-    <div class="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
-      <div class="flex flex-col items-center md:items-start gap-1">
-        <span class="font-bold text-lg">AzaBank</span>
-        <span class="text-sm" style="color: var(--p-text-muted-color)">Modern banking for everyone.</span>
+  <footer class="py-14 px-6 bg-slate-900 text-slate-300">
+    <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-10">
+      <div class="flex flex-col gap-1">
+        <span class="font-bold text-lg text-white">Anik Group Credit Union</span>
+        <span class="text-sm">© {{ new Date().getFullYear() }} Anik Group Credit Union</span>
       </div>
 
-      <div class="flex gap-6 text-sm">
+      <div class="flex flex-col gap-2 text-sm">
         <RouterLink
-          v-for="link in links"
+          v-for="link in siteLinks"
           :key="link.to"
           :to="link.to"
-          class="transition-colors hover:text-primary"
-          style="color: var(--p-text-muted-color)"
+          class="transition-colors hover:text-white w-fit"
         >
           {{ link.label }}
         </RouterLink>
       </div>
 
-      <span class="text-sm" style="color: var(--p-text-muted-color)">
-        © {{ new Date().getFullYear() }} AzaBank. All rights reserved.
-      </span>
+      <div class="flex flex-col gap-2 text-sm">
+        <span>1 (800) 555-0134</span>
+        <span>members@anikgroupcu.example</span>
+        <span>Federally insured by NCUA</span>
+      </div>
     </div>
   </footer>
 </template>

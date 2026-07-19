@@ -1,0 +1,108 @@
+// Hardcoded stand-in data for the multi-account UI (dashboard accordion + account detail tabs).
+// TODO: replace with real data once the backend supports account types beyond a single current account.
+export const mockAccounts = [
+  {
+    id: 'checking',
+    name: 'Checking',
+    sub: 'No monthly fees',
+    title: 'Checking Account',
+    status: 'Active',
+    balance: '$8,957.01',
+    negative: false,
+    secondaryLine: '0.05% APY',
+    gridFields: [
+      { label: 'Account number', revealable: true, masked: '••••0455', full: '5502 1187 0455' },
+      { label: 'Routing number', revealable: true, masked: '••••0487', full: '021000487' },
+      { label: 'Opened', value: 'Jan 14, 2026' },
+      { label: 'Debit card', value: 'Active' },
+    ],
+    flowRow: [
+      { label: 'Money in (30d)', value: '+$2,900.00', color: 'green' },
+      { label: 'Money out (30d)', value: '-$2,140.15', color: 'red' },
+    ],
+    transactions: [
+      { name: 'Anton Kiribaev', date: 'Jul 5, 2026', amount: 250, type: 'debit', status: 'completed', category: 'transfer' },
+      { name: 'Payroll Deposit', date: 'Jul 1, 2026', amount: 1450, type: 'credit', status: 'completed', category: 'deposit' },
+      { name: 'Electric Co-op', date: 'Jun 28, 2026', amount: 88.32, type: 'debit', status: 'pending', category: 'payment' },
+      { name: 'Transfer to Savings', date: 'Jun 24, 2026', amount: 500, type: 'debit', status: 'completed', category: 'transfer' },
+      { name: 'Grocery Mart', date: 'Jun 20, 2026', amount: 64.19, type: 'debit', status: 'completed', category: 'payment' },
+    ],
+  },
+  {
+    id: 'savings',
+    name: 'Savings',
+    sub: 'Up to 4% interest',
+    title: 'Savings Account',
+    status: 'Active',
+    balance: '$12,500.00',
+    negative: false,
+    secondaryLine: '4.00% APY',
+    gridFields: [
+      { label: 'Account number', revealable: true, masked: '••••0121', full: '4417 3390 0121' },
+      { label: 'Routing number', revealable: true, masked: '••••0487', full: '021000487' },
+      { label: 'Opened', value: 'Jan 14, 2026' },
+      { label: 'Available balance', value: '$12,500.00' },
+    ],
+    flowRow: [
+      { label: 'Money in (30d)', value: '+$1,250.00', color: 'green' },
+      { label: 'Money out (30d)', value: '-$320.45', color: 'red' },
+    ],
+    transactions: [
+      { name: 'Interest Payment', date: 'Jul 1, 2026', amount: 12.4, type: 'credit', status: 'completed', category: 'interest' },
+      { name: 'Transfer from Checking', date: 'Jun 24, 2026', amount: 500, type: 'credit', status: 'completed', category: 'transfer' },
+      { name: 'Transfer to Checking', date: 'Jun 18, 2026', amount: 150, type: 'debit', status: 'completed', category: 'transfer' },
+      { name: 'Direct Deposit', date: 'Jun 10, 2026', amount: 750, type: 'credit', status: 'completed', category: 'deposit' },
+      { name: 'ATM Withdrawal', date: 'Jun 3, 2026', amount: 60, type: 'debit', status: 'completed', category: 'payment' },
+    ],
+  },
+  {
+    id: 'stocks',
+    name: 'Stocks',
+    sub: '+0.42% today',
+    title: 'Investment Account',
+    status: 'Active',
+    balance: '$2,925.18',
+    negative: false,
+    secondaryLine: '+0.42% today',
+    gridFields: [
+      { label: 'Account number', revealable: true, masked: '••••9032', full: '9910 4423 9032' },
+      { label: 'Routing number', revealable: false, value: 'N/A' },
+      { label: 'Opened', value: 'Mar 2, 2026' },
+      { label: 'Holdings', value: 'Diversified ETFs' },
+    ],
+    flowRow: [
+      { label: 'Money in (30d)', value: '+$400.00', color: 'green' },
+      { label: 'Money out (30d)', value: '-$0.00', color: 'red' },
+    ],
+    transactions: [
+      { name: 'Buy — ETH', date: 'Jul 4, 2026', amount: 200, type: 'debit', status: 'completed', category: 'transfer' },
+      { name: 'Buy — BTC', date: 'Jun 22, 2026', amount: 200, type: 'debit', status: 'completed', category: 'transfer' },
+      { name: 'Deposit from Checking', date: 'Jun 15, 2026', amount: 400, type: 'credit', status: 'completed', category: 'deposit' },
+    ],
+  },
+  {
+    id: 'loan',
+    name: 'Loan',
+    sub: 'Auto loan · 5.2% APR',
+    title: 'Auto Loan',
+    status: 'Active',
+    balance: '-$5,200.00',
+    negative: true,
+    secondaryLine: '5.20% APR',
+    gridFields: [
+      { label: 'Account number', revealable: true, masked: '••••3312', full: '7788 2201 3312' },
+      { label: 'Opened', value: 'Feb 2025' },
+      { label: 'Next payment', value: '$310.00' },
+      { label: 'Term remaining', value: '18 mo' },
+    ],
+    flowRow: [
+      { label: 'Next payment due', value: 'Jul 15', color: 'navy' },
+      { label: 'Monthly payment', value: '$310.00', color: 'navy' },
+    ],
+    transactions: [
+      { name: 'Loan Payment', date: 'Jun 15, 2026', amount: 310, type: 'debit', status: 'completed', category: 'payment' },
+      { name: 'Loan Payment', date: 'May 15, 2026', amount: 310, type: 'debit', status: 'completed', category: 'payment' },
+      { name: 'Loan Disbursement', date: 'Feb 2, 2025', amount: 12000, type: 'credit', status: 'completed', category: 'deposit' },
+    ],
+  },
+]

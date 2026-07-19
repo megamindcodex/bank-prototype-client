@@ -1,7 +1,8 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { RouterView, useRoute } from 'vue-router'
-import { MenuIcon, SignupIcon } from '@/components/icons'
+import { IconMenu, IconSignup } from '@/components/icons'
+import { useTheme } from '@/composables/useTheme'
 import { useUserStore } from './stores/userStore'
 import { useAuthStore } from './stores/authStore'
 import { storeToRefs } from 'pinia'
@@ -20,15 +21,19 @@ const { userData } = storeToRefs(userStore)
 
 const route = useRoute()
 
+useTheme()
+
 const menu = ref(null)
-const menuItems = ref([
-  { label: 'Dashboard', route: '/dashboard', name: 'dashboard-home' },
-  { label: 'Q&A', route: '/qa', name: 'qa' },
+const menuItems = computed(() => [
+  ...(isAuthenticated.value ? [{ label: 'Dashboard', route: '/dashboard', name: 'dashboard-home' }] : []),
+  { label: 'About Us', route: '/about', name: 'about' },
+  { label: 'Services', route: '/#services', name: 'services' },
+  { label: 'Member Reviews', route: '/#reviews', name: 'reviews' },
   { label: 'Contact', route: '/contact', name: 'contact' },
   { label: 'Profile', route: '/dashboard/profile', name: 'profile', mobileOnly: true },
 ])
 
-const desktopNavItems = computed(() => menuItems.value.filter(item => !item.mobileOnly))
+const desktopNavItems = computed(() => menuItems.value.filter((item) => !item.mobileOnly))
 
 function toggle(event) {
   menu.value.toggle(event)
@@ -53,8 +58,9 @@ onMounted(async () => {
   <div>
     <Toolbar style="border: none; border-radius: 0">
       <template #start>
-        <RouterLink to="/">
-          <span>Bank Logo</span>
+        <RouterLink to="/" class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-md bg-primary text-white text-sm font-bold flex items-center justify-center">A</span>
+          <span class="font-semibold">Anik Group CU</span>
         </RouterLink>
       </template>
       <template #center>
@@ -64,7 +70,7 @@ onMounted(async () => {
             :key="item.route"
             :to="item.route"
             class="text-sm font-medium hover:text-primary transition-colors"
-            :class="{ 'text-[var(--p-primary-color)]': isActiveItem(item) }"
+            :class="{ 'text-primary': isActiveItem(item) }"
           >
             {{ item.label }}
           </RouterLink>
@@ -72,19 +78,23 @@ onMounted(async () => {
       </template>
       <template #end>
         <button class="md:hidden p-2 rounded hover:bg-surface-100" @click="toggle">
-          <MenuIcon :size="30" />
+          <IconMenu :size="30" />
         </button>
 
         <!-- desktop: sign-in or avatar depending on session -->
-        <div class="hidden md:flex p-4 items-center justify-center">
-          <RouterLink
-            v-if="!isAuthenticated || !userData"
-            to="/auth/login"
-            class="bg-red p-3 flex items-center justify-center gap-2 text-green-500 rounded"
-          >
-            <span class="text-md">Sign in</span>
-            <SignupIcon :size="20" class="ml-2" />
-          </RouterLink>
+        <div class="hidden md:flex items-center gap-4">
+          <template v-if="!isAuthenticated || !userData">
+            <RouterLink to="/auth/login" class="text-sm font-medium text-primary hover:underline">
+              Log In
+            </RouterLink>
+            <RouterLink
+              to="/auth/register"
+              class="bg-primary hover:bg-primary-hover text-white text-sm font-medium px-4 py-2 rounded-full flex items-center gap-2 transition-colors"
+            >
+              <span>Become a Member</span>
+              <IconSignup :size="18" />
+            </RouterLink>
+          </template>
           <RouterLink v-else to="/dashboard/profile">
             <Avatar
               :label="userData?.firstName?.charAt(0).toUpperCase()"
@@ -104,8 +114,8 @@ onMounted(async () => {
               v-bind="props.action"
               class="border-t border-surface-200 flex items-center gap-2"
             >
-              <SignupIcon :size="18" />
-              <span>Sign in</span>
+              <IconSignup :size="18" />
+              <span>Log In</span>
             </RouterLink>
 
             <router-link v-else-if="item.route" v-slot="{ href, navigate }" :to="item.route" custom>
@@ -115,18 +125,20 @@ onMounted(async () => {
                 v-bind="props.action"
                 :class="{
                   'border-t border-surface-200': item.label === 'Profile',
-                  '![color:var(--p-primary-color)]': isActiveItem(item),
+                  '!text-primary': isActiveItem(item),
                 }"
                 @click="navigate"
               >
                 <Avatar
                   v-if="item.label === 'Profile'"
-                  :label="userData?.firstName?.charAt(0).toUpperCase()"
+                  :label="userData?.fullName?.charAt(0).toUpperCase()"
                   style="background-color: #dee9fc; color: #1a2551"
                   shape="circle"
                   size="small"
                 />
-                <span>{{ item.label === 'Profile' ? userData?.profile?.firstName : item.label }}</span>
+                <span>{{
+                  item.label === 'Profile' ? userData?.fullName?.split(' ')[0] : item.label
+                }}</span>
               </a>
             </router-link>
           </template>

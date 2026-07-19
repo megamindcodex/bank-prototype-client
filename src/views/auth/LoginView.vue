@@ -5,6 +5,7 @@ import { useAuthStore } from '@/stores/authStore'
 import { useErrorHandler } from '@/composables/useErrorHandler.js'
 import { useFormValidation } from '@/composables/useFormValidation'
 import { loginSchema } from '@/schemas/authSchemas'
+import { successToast } from '@/utils/toastService.js'
 
 import Card from 'primevue/card'
 import InputText from 'primevue/inputtext'
@@ -27,8 +28,8 @@ const loading = ref(false)
 async function handleLogin() {
   try {
     loading.value = true
-    await signinRequest({ email: email.value, password: password.value })
-    console.log('Logged in')
+    await signinRequest({ identifier: email.value, password: password.value })
+    successToast('Welcome back', 'You have been logged in.')
     router.push('/dashboard')
   } catch (err) {
     handleError(err)
@@ -92,9 +93,9 @@ async function handleLogin() {
         <Divider />
 
         <p class="text-center text-sm text-surface-500">
-          Don't have an account?
-          <router-link to="/auth/signup" class="text-primary font-medium hover:underline">
-            Sign up
+          Not a member yet?
+          <router-link to="/auth/register" class="text-primary font-medium hover:underline">
+            Become a Member
           </router-link>
         </p>
       </template>

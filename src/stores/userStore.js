@@ -3,16 +3,25 @@ import { ref } from 'vue'
 import http from '@/api/http.js'
 export const useUserStore = defineStore('user', () => {
   const userData = ref(null)
-  const isUserDataLoading = ref(false)
 
   async function getUserDataRequest() {
-    const res = await http.get('/api/user')
-    userData.value = res.data
+    const res = await http.get('/user/me')
+    userData.value = res.data.user
+  }
+
+  async function completeKycRegistrationRequest(payload) {
+    const { data } = await http.post('/kyc/complete-registration', payload)
+    return data
+  }
+
+  function $reset() {
+    userData.value = null
   }
 
   return {
     userData,
-    isUserDataLoading,
     getUserDataRequest,
+    completeKycRegistrationRequest,
+    $reset,
   }
 })

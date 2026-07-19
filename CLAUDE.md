@@ -23,6 +23,12 @@
 - use (`skeleton-<componentName>`) prefix whenever creating a skeleton component wit primevue
 - All store handler functions that make API requests must use the camelCase `<handlerName>Request` naming convention (e.g. `getUserDataRequest`, `signinRequest`)
 
+## Backend API Reference
+`C:\Users\MY PC\desktop\project\bank-prototype\backend002\reference.md` documents every
+REST endpoint the backend exposes (auth, request/response shapes, error codes, side
+effects). Check this file to know what API is available to call and how to shape
+requests/responses when wiring up frontend features against the backend.
+
 ## API Requests (Axios)
 Always import and use the pre-configured Axios instance for every API call — never use
 `axios` directly or `fetch`. The instance lives at `@/api/http.js` (or wherever yours
@@ -38,7 +44,7 @@ const { data } = await axios.get('http://localhost:5000/api/users')
 
 
 ## icon creation instuctions
-When creating an SVG icon component, save it in src/icons/ as IconName.vue using <script setup>, define props: size (Number, default 16), fill (String, default 'none'), stroke (String, default 'currentColor'), strokeWidth (Number, default 2), bind all props to the <svg> tag as :width="size" :height="size" :fill="fill" :stroke="stroke" :stroke-width="strokeWidth", keep viewBox="0 0 24 24" static, then export it from src/components/icons/index.js. When using inside PrimeVue components, always inject via the #icon slot using <template #icon>.
+When creating an SVG icon component, save it in src/icons/ as Icon<Name>.vue (always prefixed with "Icon", e.g. IconHouse.vue, IconBell.vue — never suffixed like HouseIcon.vue) using <script setup>, define props: size (Number, default 16), fill (String, default 'none'), stroke (String, default 'currentColor'), strokeWidth (Number, default 2), bind all props to the <svg> tag as :width="size" :height="size" :fill="fill" :stroke="stroke" :stroke-width="strokeWidth", keep viewBox="0 0 24 24" static, then export it from src/components/icons/index.js. When using inside PrimeVue components, always inject via the #icon slot using <template #icon>.
 
 
 ## File Structure

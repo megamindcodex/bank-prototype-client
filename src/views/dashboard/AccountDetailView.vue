@@ -1,46 +1,192 @@
 <script setup>
-import { useRoute } from 'vue-router'
-import Card from 'primevue/card'
-import Tag from 'primevue/tag'
+import { computed, ref, onMounted } from 'vue'
+import { storeToRefs } from 'pinia'
+import { useRoute, useRouter } from 'vue-router'
+import Tabs from 'primevue/tabs'
+import TabList from 'primevue/tablist'
+import Tab from 'primevue/tab'
+import TabPanels from 'primevue/tabpanels'
+import TabPanel from 'primevue/tabpanel'
 import Button from 'primevue/button'
-import { ChevronLeftIcon } from '@/components/icons'
+import ProgressSpinner from 'primevue/progressspinner'
+import Dialog from 'primevue/dialog'
+import { IconChevronLeft, IconSend, IconPlus, IconArrowUpLeft } from '@/components/icons'
+import AccountSummaryCard from '@/components/account-detail/AccountSummaryCard.vue'
+import AccountTransactionsList from '@/components/account-detail/AccountTransactionsList.vue'
+import { useAccountStore } from '@/stores/accountStore'
+import { useErrorHandler } from '@/composables/useErrorHandler'
 
 const route = useRoute()
-const accountNumber = route.params.accountNumber
+const router = useRouter()
+const { handleError } = useErrorHandler()
+
+const accountStore = useAccountStore()
+const { getAccountsRequest, getTransactionHistoriesRequest } = accountStore
+const { accounts, transactionHistories } = storeToRefs(accountStore)
+
+const accountTypeLabels = {
+  CHECKING: 'Checking',
+  SAVINGS: 'Savings',
+  STOCKS: 'Stocks',
+  LOAN: 'Loan',
+}
+
+function accountLabel(account) {
+  return accountTypeLabels[account.accountType] ?? account.accountType
+}
+
+const isLoading = ref(true)
+const isLoanDialogVisible = ref(false)
+const isLoanCheckLoading = ref(false)
+const activeAccountNo = ref(route.params.accountNumber ?? null)
+
+function openLoanDialog() {
+  isLoanDialogVisible.value = true
+  isLoanCheckLoading.value = true
+  setTimeout(() => {
+    isLoanCheckLoading.value = false
+  }, 8000)
+}
+
+const activeAccount = computed(
+  () =>
+    accounts.value.find((account) => account.accountNo === activeAccountNo.value) ??
+    accounts.value[0] ??
+    null
+)
+
+const activeAccountTransactions = computed(() =>
+  transactionHistories.value.filter((trx) => trx.accountId === activeAccount.value?._id)
+)
+
+function selectAccount(accountNo) {
+  activeAccountNo.value = accountNo
+}
+
+onMounted(async () => {
+  try {
+    if (!accounts.value.length) {
+      await getAccountsRequest()
+    }
+    activeAccountNo.value = activeAccount.value?.accountNo ?? null
+    await getTransactionHistoriesRequest({ limit: 50 })
+  } catch (err) {
+    handleError(err)
+  } finally {
+    isLoading.value = false
+  }
+})
 </script>
 
 <template>
-  <main class="p-6 flex flex-col gap-6">
-    <div class="flex items-center gap-1">
-      <Button text @click="$router.push('/dashboard')">
-        <template #icon>
-          <ChevronLeftIcon :size="18" />
-        </template>
-      </Button>
-      <span class="text-lg font-semibold">Account Details</span>
+  <main class="w-full max-w-xl mx-auto pb-10">
+    <div class="flex items-center gap-3 px-4 pt-4 pb-2">
+      <button
+        type="button"
+        class="w-9 h-9 rounded-full bg-white dark:bg-[--p-surface-800] border border-surface-200 flex items-center justify-center text-primary shrink-0"
+        aria-label="Go back"
+        @click="router.back()"
+      >
+        <IconChevronLeft :size="18" />
+      </button>
+      <h1 v-if="activeAccount" class="text-base font-bold text-primary truncate">
+        {{ accountLabel(activeAccount) }} Account
+      </h1>
     </div>
 
-    <Card>
-      <template #content>
-        <div class="flex flex-col gap-4">
-          <div class="flex items-center justify-between">
-            <span class="text-surface-500 text-sm">Account number</span>
-            <span class="font-mono font-medium">{{ accountNumber }}</span>
+    <div v-if="isLoading" class="flex justify-center py-12">
+      <ProgressSpinner />
+    </div>
+
+    <Tabs v-else-if="activeAccount" :value="activeAccountNo" @update:value="selectAccount" class="px-4">
+      <TabList>
+        <Tab v-for="account in accounts" :key="account.accountNo" :value="account.accountNo">
+          {{ accountLabel(account) }}
+        </Tab>
+      </TabList>
+
+      <TabPanels class="!p-0 !bg-transparent">
+        <TabPanel
+          v-for="account in accounts"
+          :key="account.accountNo"
+          :value="account.accountNo"
+          class="!p-0"
+        >
+          <AccountSummaryCard :account="account" />
+
+          <div class="flex gap-3 px-4 pt-4">
+            <Button
+              v-if="account.accountType === 'LOAN'"
+              label="Apply Loan"
+              class="flex-1 rounded-none!"
+              size="large"
+              @click="openLoanDialog"
+            >
+              <template #icon>
+                <IconPlus :size="16" />
+              </template>
+            </Button>
+
+            <template v-else>
+              <Button
+                v-if="account.accountType === 'CHECKING'"
+                label="Transfer"
+                class="flex-1 rounded-none!"
+                size="large"
+                @click="router.push('/dashboard/transfer')"
+              >
+                <template #icon>
+                  <IconSend :size="16" />
+                </template>
+              </Button>
+
+              <Button
+                v-else
+                label="Withdraw"
+                class="flex-1 rounded-none!"
+                size="large"
+                @click="router.push(`/dashboard/withdraw/${account.accountNo}`)"
+              >
+                <template #icon>
+                  <IconArrowUpLeft :size="16" />
+                </template>
+              </Button>
+
+              <Button
+                v-if="account.accountType === 'CHECKING'"
+                label="Fund Account"
+                outlined
+                class="flex-1 rounded-none!"
+                size="large"
+                @click="router.push('/dashboard/deposit')"
+              >
+                <template #icon>
+                  <IconPlus :size="16" />
+                </template>
+              </Button>
+
+              <Button
+                v-else
+                label="Deposit"
+                outlined
+                class="flex-1 rounded-none!"
+                size="large"
+                @click="router.push(`/dashboard/deposit/internal/${account.accountNo}`)"
+              >
+                <template #icon>
+                  <IconPlus :size="16" />
+                </template>
+              </Button>
+            </template>
           </div>
-          <div class="flex items-center justify-between">
-            <span class="text-surface-500 text-sm">Account type</span>
-            <Tag value="Checking" severity="info" />
-          </div>
-          <div class="flex items-center justify-between">
-            <span class="text-surface-500 text-sm">Status</span>
-            <Tag value="Active" severity="success" />
-          </div>
-          <div class="flex items-center justify-between">
-            <span class="text-surface-500 text-sm">Balance</span>
-            <span class="text-xl font-semibold">$0.00</span>
-          </div>
-        </div>
-      </template>
-    </Card>
+
+          <AccountTransactionsList :transactions="activeAccountTransactions" />
+        </TabPanel>
+      </TabPanels>
+    </Tabs>
+
+    <Dialog v-model:visible="isLoanDialogVisible" modal header="Apply for a loan" :style="{ width: '22rem' }">
+      <p class="text-sm text-surface-600">Not eligible for any loan at the moment. Check again later.</p>
+    </Dialog>
   </main>
 </template>

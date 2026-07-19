@@ -1,14 +1,22 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   /* Brand colors — use as bg-primary, text-primary, etc. */
-  --color-primary: oklch(0.55 0.22 250);
-  --color-primary-hover: oklch(0.45 0.22 250);
-  --color-surface: oklch(0.98 0 0);
+  /* Matches the `primary` palette (500/400) in the PrimeVue preset in main.js */
+  --color-primary: #0f2444;
+  --color-primary-hover: #223a5e;
   --color-muted: oklch(0.65 0 0);
 
+  /* Neutral surface scale — use as bg-surface-50, border-surface-200, etc. */
+  --color-surface: oklch(0.98 0 0);
+  --color-surface-50: oklch(0.98 0 0);
+  --color-surface-100: oklch(0.95 0 0);
+  --color-surface-200: oklch(0.90 0 0);
+  --color-surface-300: oklch(0.83 0 0);
+
   /* Typography */
-  --font-family-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-family-sans: 'Geomini', ui-sans-serif, system-ui, sans-serif;
 
   /* Border radius scale */
   --radius-sm: 0.25rem;
@@ -24,10 +32,22 @@
     font-weight: normal;
   }
 
+  html:not(.dark) body {
+    background-color: oklch(0.955 0.004 250);
+  }
+
+  .dark {
+    --color-surface: oklch(0.22 0 0);
+    --color-surface-50: oklch(0.22 0 0);
+    --color-surface-100: oklch(0.27 0 0);
+    --color-surface-200: oklch(0.33 0 0);
+    --color-surface-300: oklch(0.4 0 0);
+  }
+
   body {
     min-height: 100vh;
     line-height: 1.6;
-    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    font-family: 'Geomini', ui-sans-serif, system-ui, sans-serif;
     font-size: 15px;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;

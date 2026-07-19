@@ -1,38 +1,33 @@
 <script setup>
 import { RouterLink } from 'vue-router'
+
+const bars = [40, 65, 50, 90, 70, 55, 80, 60]
 </script>
 
 <template>
-  <section class="relative overflow-hidden py-28 px-6 text-center">
-    <div
-      class="absolute inset-0 -z-10"
-      style="background: radial-gradient(ellipse at 50% -10%, color-mix(in srgb, var(--p-primary-color) 20%, transparent) 0%, transparent 65%)"
-    ></div>
-
-    <div class="max-w-3xl mx-auto flex flex-col items-center gap-7">
-      <span
-        class="text-sm font-medium px-4 py-1.5 rounded-full border"
-        style="border-color: var(--p-primary-color); color: var(--p-primary-color)"
-      >
-        Modern Banking · Built for Everyone
-      </span>
-
-      <h1 class="text-5xl font-extrabold leading-tight tracking-tight">
-        Take Control of Your<br />
-        <span style="color: var(--p-primary-color)">Financial Future</span>
-      </h1>
-
-      <p class="text-lg max-w-xl leading-relaxed" style="color: var(--p-text-muted-color)">
-        Send money instantly, deposit with ease, and manage all your finances from one powerful and secure platform.
-      </p>
-
-      <div class="flex flex-wrap justify-center gap-4 mt-2">
-        <RouterLink to="/auth/signup">
-          <Button label="Open a Free Account" size="large" />
+  <section class="px-6 pt-16 pb-20 bg-gradient-to-b from-primary/15 to-transparent">
+    <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+      <div class="flex flex-col gap-6">
+        <h1 class="text-4xl md:text-5xl font-extrabold leading-tight tracking-tight">
+          Banking that works for you, not shareholders
+        </h1>
+        <p class="text-base leading-relaxed text-muted">
+          Savings, checking, and crypto investment accounts — owned and governed by the members
+          of Anik Group.
+        </p>
+        <RouterLink to="/auth/register" class="w-fit">
+          <Button label="Become a Member" size="large" rounded />
         </RouterLink>
-        <RouterLink to="/qa">
-          <Button label="Learn More" size="large" severity="secondary" outlined />
-        </RouterLink>
+      </div>
+
+      <div class="hidden md:flex items-end justify-center gap-2 h-56">
+        <div
+          v-for="(height, i) in bars"
+          :key="i"
+          class="w-8 rounded-t-md"
+          :class="i % 2 === 0 ? 'bg-primary' : 'bg-primary/40'"
+          :style="{ height: `${height}%` }"
+        ></div>
       </div>
     </div>
   </section>

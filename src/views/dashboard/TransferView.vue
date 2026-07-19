@@ -6,8 +6,11 @@ import { useAccountStore } from '@/stores/accountStore'
 import { useErrorHandler } from '@/composables/useErrorHandler'
 import { useFormValidation } from '@/composables/useFormValidation'
 import { transferSchema } from '@/schemas/transferSchema'
-import { IconDollar } from '@/components/icons'
+import { toCents } from '@/utils/currency.js'
+import { successToast } from '@/utils/toastService.js'
 import Message from 'primevue/message'
+import TransferReviewSheet from '@/components/transfer/TransferReviewSheet.vue'
+import { IconChevronLeft } from '@/components/icons'
 
 const steps = [
   "Enter the beneficiary's account number.",
@@ -19,12 +22,17 @@ const steps = [
 const router = useRouter()
 const accountStore = useAccountStore()
 const { accounts } = storeToRefs(accountStore)
-const { getAccountsRequest, transferRequest } = accountStore
+const { getAccountsRequest, checkSufficientBalance, transferRequest } = accountStore
 
 const { handleError } = useErrorHandler()
 const { errors, validate, setError } = useFormValidation(transferSchema)
 
-const senderAccountNumber = computed(() => accounts.value[0]?.accountNumber ?? null)
+// Transfers always send from Checking — there's no source picker.
+const checkingAccount = computed(
+  () => accounts.value.find((account) => account.accountType === 'CHECKING') ?? null
+)
+const senderAccountNumber = computed(() => checkingAccount.value?.accountNo ?? null)
+const fromAccount = computed(() => ({ name: 'Checking' }))
 
 onMounted(async () => {
   if (!accounts.value.length) {
@@ -37,19 +45,20 @@ onMounted(async () => {
 })
 
 const receiverAccountNumber = ref('')
-const receiverName = ref('')
-const amount = ref(null)
+const amountInput = ref('')
 const narration = ref('')
 const isLoading = ref(false)
+const showReviewSheet = ref(false)
 
-const isFormFiledEmpty = computed(() => !receiverAccountNumber.value || !amount.value)
+const amount = computed(() => (amountInput.value ? Number(amountInput.value) : null))
+const isFormFiledEmpty = computed(() => !receiverAccountNumber.value || !amountInput.value)
 
 function applyValidationErrors(issues) {
   // Maps server-side validation issues directly to form field errors by path name.
   issues.forEach(({ path, message }) => setError(path[0], message))
 }
 
-async function handleTransfer() {
+function handleContinue() {
   if (
     !validate({
       receiverAccountNumber: receiverAccountNumber.value,
@@ -59,27 +68,36 @@ async function handleTransfer() {
   )
     return
 
+  const balanceMessage = checkSufficientBalance(senderAccountNumber.value, amount.value)
+  if (balanceMessage) {
+    showReviewSheet.value = false
+    setError('amount', balanceMessage)
+    return
+  }
+  showReviewSheet.value = true
+}
+
+async function handleTransfer() {
   const payload = {
-    senderAccountNumber: senderAccountNumber.value,
-    receiverAccountNumber: receiverAccountNumber.value,
-    amount: amount.value,
-    narration: narration.value,
+    fromAccountNo: senderAccountNumber.value,
+    toAccountNo: receiverAccountNumber.value,
+    amount: toCents(amount.value),
   }
 
-  console.log('Transfer payload:', payload) // Debug log for payload
   try {
     isLoading.value = true
     const result = await transferRequest(payload)
 
-    console.log('transactionId: ', result.transaction.id)
-    router.push({ name: 'transaction-detail', params: { transactionId: result.transaction.id } })
+    successToast('Transfer successful', 'Your transfer has been sent.')
+    router.push({ name: 'transaction-detail', params: { transactionId: result.ledgerEntryId } })
   } catch (err) {
+    showReviewSheet.value = false
+
     const code = err?.code
 
     if (code === 'VALIDATION_ERROR' && err.issues?.length) applyValidationErrors(err.issues)
-    else if (code === 'INVALID_AMOUNT' || code === 'INSUFFICIENT_BALANCE')
-      setError('amount', err?.message)
-    else if (code === 'SAME_ACCOUNT' || code === 'ACCOUNT_NOT_FOUND')
+    else if (code === 'INSUFFICIENT_FUNDS') setError('amount', err?.message)
+    else if (code === 'SELF_TRANSFER_NOT_ALLOWED' || code === 'ACCOUNT_NOT_FOUND')
       setError('receiverAccountNumber', err?.message)
     else handleError(err)
   } finally {
@@ -89,81 +107,136 @@ async function handleTransfer() {
 </script>
 
 <template>
-  <main class="w-full max-w-xl flex flex-col gap-4 p-4">
-    <!-- Step-by-step banner -->
-    <div class="flex flex-col gap-3 bg-mist-800 border border-mist-600 p-4">
-      <h2 class="text-base font-semibold">How to Make a Transfer</h2>
-      <ol class="flex flex-col gap-2 list-none">
-        <li v-for="(step, i) in steps" :key="i" class="flex items-start gap-3">
-          <span
-            class="min-w-6 h-6 rounded-full bg-(--p-primary-color) text-white text-xs flex items-center justify-center font-semibold"
-          >
-            {{ i + 1 }}
-          </span>
-          <span class="text-sm text-mist-300 leading-6">{{ step }}</span>
-        </li>
-      </ol>
+  <div class="w-full max-w-xl mx-auto flex flex-col gap-2">
+    <div class="flex items-center gap-3 px-1">
+      <button
+        type="button"
+        class="w-9 h-9 rounded-full bg-white dark:bg-[--p-surface-800] border border-surface-200 flex items-center justify-center text-primary shrink-0"
+        aria-label="Go back"
+        @click="router.back()"
+      >
+        <IconChevronLeft :size="18" />
+      </button>
+      <h1 class="text-base font-bold text-primary">Transfer</h1>
     </div>
 
-    <!-- Tip -->
-    <Message severity="info" :closable="false" class="!rounded-none">
-      <span class="text-sm"
-        >Transfers to accounts within this bank are instant and free of charge.</span
+    <main class="w-full flex flex-col gap-4 p-4 bg-white dark:bg-[--p-surface-800] rounded-xl">
+      <!-- Step-by-step banner -->
+      <div
+        class="flex flex-col gap-3 bg-gray-50 dark:bg-[--p-surface-700] border border-gray-200 dark:border-mist-600 p-4"
       >
-    </Message>
-
-    <!-- Warning -->
-    <Message severity="warn" :closable="false" class="!rounded-none">
-      <span class="text-sm"
-        >Double-check the beneficiary account number — transfers cannot be reversed once
-        confirmed.</span
-      >
-    </Message>
-
-    <form class="flex flex-col gap-6" @submit.prevent="handleTransfer">
-      <div class="flex flex-col gap-1">
-        <FloatLabel variant="in" size="large">
-          <InputText
-            id="receiverAccountNumber"
-            v-model="receiverAccountNumber"
-            class="w-full"
-            size="large"
-          />
-          <label for="receiverAccountNumber">Beneficiary Account</label>
-        </FloatLabel>
-        <span v-if="receiverName" class="text-sm">{{ receiverName }}</span>
-        <span v-if="errors.receiverAccountNumber" class="text-sm text-red-500">{{
-          errors.receiverAccountNumber
-        }}</span>
+        <h2 class="text-base font-semibold">How to Make a Transfer</h2>
+        <ol class="flex flex-col gap-2 list-none">
+          <li v-for="(step, i) in steps" :key="i" class="flex items-start gap-3">
+            <span
+              class="min-w-6 h-6 rounded-full bg-(--p-primary-color) text-white text-xs flex items-center justify-center font-semibold"
+            >
+              {{ i + 1 }}
+            </span>
+            <span class="text-mist-500 leading-6 font-bold">{{ step }}</span>
+          </li>
+        </ol>
       </div>
 
-      <div class="flex flex-col gap-1">
-        <InputGroup>
-          <InputGroupAddon>
-            <IconDollar :size="20" />
-          </InputGroupAddon>
-          <FloatLabel variant="in" size="large">
-            <InputNumber
-              id="amount"
-              v-model="amount"
-              inputId="integeronly"
-              class="w-full"
-              size="large"
-              :min="0"
-              :useGrouping="false"
+      <!-- Tip -->
+      <Message severity="info" :closable="false" class="!rounded-none">
+        <span class="text-sm"
+          >Transfers to accounts within this bank are instant and free of charge.</span
+        >
+      </Message>
+
+      <!-- Warning -->
+      <Message severity="warn" :closable="false" class="!rounded-none">
+        <span class="text-sm"
+          >Double-check the beneficiary account number — transfers cannot be reversed once
+          confirmed.</span
+        >
+      </Message>
+
+      <form class="flex flex-col gap-3.5" @submit.prevent="handleContinue">
+        <div
+          class="bg-white dark:bg-[--p-surface-800] border border-surface-200 rounded-2xl shadow-sm p-4"
+        >
+          <p class="text-xs font-semibold uppercase tracking-wide text-surface-500 mb-2.5">From</p>
+          <p class="text-[15px] font-semibold text-primary">Checking Account</p>
+          <p v-if="checkingAccount" class="text-sm text-surface-500 mt-0.5">
+            {{ checkingAccount.accountNo }}
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <div
+            class="bg-white dark:bg-[--p-surface-800] border border-surface-200 rounded-2xl shadow-sm p-4"
+          >
+            <p class="text-xs font-semibold uppercase tracking-wide text-surface-500 mb-2.5">To</p>
+            <input
+              v-model="receiverAccountNumber"
+              type="text"
+              inputmode="numeric"
+              placeholder="Enter recipient account number"
+              class="w-full text-[20px] font-bold outline-none bg-transparent"
             />
-            <label for="amount">Amount</label>
-          </FloatLabel>
-        </InputGroup>
-      </div>
-      <span v-if="errors.amount" class="text-sm text-red-500">{{ errors.amount }}</span>
+          </div>
+          <span v-if="errors.receiverAccountNumber" class="text-sm text-red-500 px-1">
+            {{ errors.receiverAccountNumber }}
+          </span>
+        </div>
 
-      <FloatLabel variant="in" size="large">
-        <InputText id="narration" v-model="narration" class="w-full" size="large" />
-        <label for="narration">Narration (optional)</label>
-      </FloatLabel>
+        <div
+          class="bg-white dark:bg-[--p-surface-800] border border-surface-200 rounded-2xl shadow-sm p-4"
+        >
+          <div class="flex items-center justify-between mb-2.5">
+            <p class="text-xs font-semibold uppercase tracking-wide text-surface-500">Message</p>
+            <span class="text-xs text-surface-500">{{ narration.length }}/200</span>
+          </div>
+          <textarea
+            v-model="narration"
+            rows="1"
+            maxlength="200"
+            placeholder="E.g., for lunch"
+            class="w-full text-[20px] font-bold outline-none bg-transparent resize-none"
+          ></textarea>
+        </div>
 
-      <Button type="submit" label="Transfer" :loading="isLoading" :disabled="isFormFiledEmpty" />
-    </form>
-  </main>
+        <div class="flex flex-col gap-1">
+          <div
+            class="bg-white dark:bg-[--p-surface-800] border border-surface-200 rounded-2xl shadow-sm p-4"
+          >
+            <p class="text-xs font-semibold uppercase tracking-wide text-surface-500 mb-2.5">
+              Amount
+            </p>
+            <div class="flex items-baseline gap-1">
+              <span class="text-[22px] font-bold text-surface-400">$</span>
+              <input
+                v-model="amountInput"
+                type="text"
+                inputmode="decimal"
+                placeholder="0.00"
+                class="w-full text-[22px] font-bold text-primary outline-none bg-transparent"
+              />
+            </div>
+          </div>
+          <span v-if="errors.amount" class="text-sm text-red-500 px-1">{{ errors.amount }}</span>
+        </div>
+
+        <Button
+          type="submit"
+          label="Continue"
+          size="large"
+          class="rounded-full! mt-2"
+          :disabled="isFormFiledEmpty"
+        />
+      </form>
+
+      <TransferReviewSheet
+        v-model:visible="showReviewSheet"
+        :from-account="fromAccount"
+        :receiver-account-number="receiverAccountNumber"
+        :amount="amount"
+        :narration="narration"
+        :loading="isLoading"
+        @confirm="handleTransfer"
+      />
+    </main>
+  </div>
 </template>

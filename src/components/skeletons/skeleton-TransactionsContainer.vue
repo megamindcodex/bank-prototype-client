@@ -3,15 +3,18 @@ import Skeleton from 'primevue/skeleton'
 </script>
 
 <template>
-  <div class="w-full flex flex-col p-2 max-w-sm sm:max-w-none">
-    <div v-for="n in 6" :key="n" class="w-full flex gap-4 items-center p-4">
-      <!-- icon -->
-      <Skeleton shape="circle" size="1.25rem" class="shrink-0" />
-      <!-- description + date -->
-      <div class="flex flex-col gap-2 flex-1 sm:flex-row sm:justify-between sm:gap-8">
-        <Skeleton width="100%" height="1.25rem" />
-        <Skeleton width="35%" height="1rem" class="" />
+  <div class="w-full bg-white dark:bg-[--p-surface-800] rounded-lg border border-surface-200 overflow-hidden">
+    <div
+      v-for="n in 6"
+      :key="n"
+      class="flex items-center gap-3 px-3.5 py-3 border-b border-surface-200 last:border-b-0"
+    >
+      <Skeleton shape="circle" size="38px" class="shrink-0" />
+      <div class="flex flex-col gap-2 flex-1">
+        <Skeleton width="60%" height="0.875rem" />
+        <Skeleton width="30%" height="0.75rem" />
       </div>
+      <Skeleton width="4rem" height="0.875rem" />
     </div>
   </div>
 </template>

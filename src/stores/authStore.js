@@ -1,14 +1,16 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import http from '@/api/http.js'
+import { useUserStore } from '@/stores/userStore.js'
+import { useAccountStore } from '@/stores/accountStore.js'
+import { useAdminStore } from '@/stores/adminStore.js'
 
 export const useAuthStore = defineStore('auth', () => {
   const token = ref(null)
   const isAuthenticated = ref(false)
 
-  async function signupRequest(payload) {
+  async function registerRequest(payload) {
     const { data } = await http.post('/auth/register', payload, { _skipAuth: true })
-    isAuthenticated.value = true
     return data
   }
 
@@ -20,7 +22,7 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function resetCodeRequest(payload) {
-    const { data } = await http.post('/auth/reset-code', payload, { _skipAuth: true })
+    const { data } = await http.post('/auth/forgot-password', payload, { _skipAuth: true })
     return data
   }
 
@@ -37,20 +39,29 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function logoutRequest() {
-    await http.post('/api/user/logout')
+    await http.post('/auth/logout', undefined, { _skipAuth: true })
+    $reset()
+  }
+
+  function $reset() {
     token.value = null
     isAuthenticated.value = false
+
+    useUserStore().$reset()
+    useAccountStore().$reset()
+    useAdminStore().$reset()
   }
 
   return {
     token,
     isAuthenticated,
 
-    signupRequest,
+    registerRequest,
     signinRequest,
     resetCodeRequest,
     resetPasswordRequest,
     refreshTokenRequest,
     logoutRequest,
+    $reset,
   }
 })

@@ -1,66 +1,63 @@
 <script setup>
 import { useAccountStore } from '@/stores/accountStore'
 import { storeToRefs } from 'pinia'
-import { IconArrowDownRight, IconArrowUpLeft } from '@/components/icons'
+import { IconDollar, IconArrowUpLeft, IconTransfer } from '@/components/icons'
+import { useTransactionDescription } from '@/composables/useTransactionDescription'
 
 const accountStore = useAccountStore()
 const { transactionHistories } = storeToRefs(accountStore)
+const { getTransactionDescription } = useTransactionDescription()
 
-function formatTransactionDescription(trx) {
-  if (trx.type === 'CREDIT') return `Received $${trx.amount} from ${trx.senderName}`
-  if (trx.type === 'DEBIT') return `Sent ${trx.amount} to ${trx.receiverName}`
-  return `Transaction ${trx.id}`
+const typeIcon = {
+  DEPOSIT: IconDollar,
+  WITHDRAW: IconArrowUpLeft,
+  TRANSFER: IconTransfer,
 }
 
 function formatDate(dateString) {
-  const date = new Date(dateString)
-  return `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(
-    2,
-    '0'
-  )}/${String(date.getFullYear()).slice(-2)}`
+  return new Date(dateString).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+}
+
+function formatAmount(trx) {
+  const amount = (trx.amount / 100).toLocaleString('en-US', { style: 'currency', currency: trx.currency })
+  return trx.direction === 'CREDIT' ? `+${amount}` : `-${amount}`
 }
 </script>
 
 <template>
-  <div class="flex flex-col p-2 w-full max-w-sm sm:max-w-none mx-auto">
-    <div v-if="transactionHistories.length > 0" class="flex flex-col gap-2">
+  <div class="w-full">
+    <div
+      v-if="transactionHistories.length > 0"
+      class="bg-white dark:bg-[--p-surface-800] rounded-lg border border-surface-200 overflow-hidden"
+    >
       <RouterLink
         v-for="trx in transactionHistories"
-        :ripple="false"
-        :key="trx.id"
-        :to="`/dashboard/transactions/${trx.id}`"
-        class="w-full flex place-content-center"
+        :key="trx._id"
+        :to="`/dashboard/transactions/${trx._id}`"
+        class="flex items-center gap-3 px-3.5 py-3 border-b border-surface-200 last:border-b-0 hover:bg-surface-50"
       >
         <div
-          class="w-full flex justify-between p-4 sm:gap-12 sm:justify-between sm:max-w-lg hover:bg-mist-700"
+          class="w-[38px] h-[38px] rounded-[10px] flex items-center justify-center shrink-0 bg-primary/10 text-primary"
         >
-          <div class="flex flex-col gap-1 min-w-0 md:flex-row-reverse sm:justify-between sm:gap-8">
-            <span class="text-sm text-mist-400 sm:text-xl">{{
-              formatDate(trx.effectiveDate)
-            }}</span>
-            <span class="truncate capitalize text-lg sm:text-xl">{{
-              formatTransactionDescription(trx)
-            }}</span>
-          </div>
+          <component :is="typeIcon[trx.type]" v-if="typeIcon[trx.type]" :size="18" />
+        </div>
 
-          <div class="flex items-center">
-            <IconArrowUpLeft
-              v-if="trx.type === 'DEBIT'"
-              :size="20"
-              :strokeWidth="1.5"
-              class="text-orange-500"
-            />
-            <IconArrowDownRight v-else :size="20" :strokeWidth="1.5" class="text-green-500" />
-          </div>
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-semibold truncate">{{ getTransactionDescription(trx) }}</p>
+          <p class="text-xs text-surface-500 mt-0.5">{{ formatDate(trx.postedAt) }}</p>
+        </div>
+
+        <div class="text-right shrink-0">
+          <p class="text-sm font-bold" :class="trx.direction === 'CREDIT' ? 'text-green-600' : 'text-red-600'">
+            {{ formatAmount(trx) }}
+          </p>
         </div>
       </RouterLink>
     </div>
 
     <!-- No Transactions Message -->
-    <div v-else class="w-full h-80 flex items-center border-2 border-mist-500 rounded-md">
-      <span class="flex items-center text-center text-xl p-4 text-mist-500">
-        Transaction history will be displayed here.
-      </span>
+    <div v-else class="text-center py-8 text-sm text-surface-500 border border-surface-200 rounded-lg">
+      Transaction history will be displayed here.
     </div>
   </div>
 </template>

@@ -6,7 +6,7 @@ import Skeleton from 'primevue/skeleton'
   <div class="w-full flex flex-col gap-2">
     <!-- AccountWidget skeleton -->
     <div class="w-full p-4">
-      <div class="flex flex-col gap-6 py-6 px-4 bg-mist-800 border border-mist-600 rounded-xl">
+      <div class="flex flex-col gap-6 py-6 px-4 bg-white dark:bg-[--p-surface-800] border border-surface-200 rounded-xl">
         <div class="w-full flex justify-between items-center">
           <div class="flex items-center gap-2">
             <Skeleton width="9rem" height="1.25rem" />

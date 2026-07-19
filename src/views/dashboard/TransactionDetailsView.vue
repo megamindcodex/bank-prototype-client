@@ -1,31 +1,27 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useAccountStore } from '@/stores/accountStore'
 import { useErrorHandler } from '@/composables/useErrorHandler'
 import SkeletonTransactionDetails from '@/components/skeletons/skeleton-TransactionDetails.vue'
+import { IconChevronLeft } from '@/components/icons'
+import { useTransactionDescription } from '@/composables/useTransactionDescription'
 
 const accountStore = useAccountStore()
 const { getTransactionDetailsRequest } = accountStore
 const { transactionDetails } = storeToRefs(accountStore)
 
 const { handleError } = useErrorHandler()
+const { getTransactionDescription } = useTransactionDescription()
 const route = useRoute()
+const router = useRouter()
 const isLoadingTransactionDetails = ref(false)
 
-const transferDescription = computed(() => {
-  if (!transactionDetails.value) return ''
-  const { type, amount, currency, sender, receiver } = transactionDetails.value
-  if (type === 'DEBIT') return `You sent $${amount} ${currency} to account ${sender.name}`
-  return `You received $${amount} ${currency} from ${receiver.name}`
-})
+const transferDescription = computed(() => getTransactionDescription(transactionDetails.value))
 
-const statusSeverity = (status) => {
-  if (status === 'COMPLETED') return 'success'
-  if (status === 'PENDING') return 'warn'
-  if (status === 'FAILED') return 'danger'
-  return 'secondary'
+function formatAmount(trx) {
+  return (trx.amount / 100).toLocaleString('en-US', { style: 'currency', currency: trx.currency })
 }
 
 function formatDate(dateStr) {
@@ -43,27 +39,34 @@ async function loadTransactionDetails() {
   }
 }
 
-onMounted(async () => {
-  await loadTransactionDetails()
-  console.log('Loaded transaction details:', transactionDetails.value) // Debug log for loaded details
-})
+onMounted(loadTransactionDetails)
 </script>
 
 <template>
-  <!-- <main class="w-full flex "> -->
-  <div class="w-full p-4 flex flex-col gap-6 max-w-2xl">
+  <div
+    class="w-full p-4 flex flex-col gap-6 max-w-2xl bg-white dark:bg-[--p-surface-800] rounded-xl"
+  >
+    <div class="flex items-center gap-3">
+      <button
+        type="button"
+        class="w-9 h-9 rounded-full bg-white dark:bg-[--p-surface-800] border border-surface-200 flex items-center justify-center text-primary shrink-0"
+        aria-label="Go back"
+        @click="router.back()"
+      >
+        <IconChevronLeft :size="18" />
+      </button>
+      <h1 class="text-base font-bold text-primary">Transaction Details</h1>
+    </div>
+
     <SkeletonTransactionDetails v-if="isLoadingTransactionDetails" />
 
     <template v-else-if="transactionDetails">
       <!-- Header -->
       <div class="flex items-center justify-between">
         <div class="flex flex-col gap-1">
-          <span class="text-xs text-surface-400">{{ transactionDetails.id }}</span>
+          <span class="text-xs text-surface-400">{{ transactionDetails.transactionRef }}</span>
         </div>
-        <Tag
-          :value="transactionDetails.status"
-          :severity="statusSeverity(transactionDetails.status)"
-        />
+        <Tag :value="transactionDetails.type" severity="info" />
       </div>
 
       <Divider />
@@ -73,10 +76,10 @@ onMounted(async () => {
         <span class="text-sm text-surface-400">Amount</span>
         <span
           class="text-4xl font-bold"
-          :class="transactionDetails.type === 'DEBIT' ? 'text-red-500' : 'text-green-500'"
+          :class="transactionDetails.direction === 'DEBIT' ? 'text-red-500' : 'text-green-500'"
         >
-          {{ transactionDetails.type === 'DEBIT' ? '-' : '+' }}${{ transactionDetails.amount }}
-          {{ transactionDetails.currency }}
+          {{ transactionDetails.direction === 'DEBIT' ? '-' : '+'
+          }}{{ formatAmount(transactionDetails) }}
         </span>
         <p class="text-surface-500 text-sm">{{ transferDescription }}</p>
       </div>
@@ -88,10 +91,10 @@ onMounted(async () => {
         <h2 class="font-semibold text-surface-700">Details</h2>
 
         <div class="flex justify-between text-sm">
-          <span class="text-surface-400">Type</span>
+          <span class="text-surface-400">Direction</span>
           <Tag
-            :value="transactionDetails.type"
-            :severity="transactionDetails.type === 'DEBIT' ? 'danger' : 'success'"
+            :value="transactionDetails.direction"
+            :severity="transactionDetails.direction === 'DEBIT' ? 'danger' : 'success'"
           />
         </div>
 
@@ -101,40 +104,47 @@ onMounted(async () => {
         </div>
 
         <div class="flex justify-between text-sm">
-          <span class="text-surface-400">Description</span>
-          <span class="font-medium">{{ transactionDetails.description ?? '—' }}</span>
+          <span class="text-surface-400">{{
+            transactionDetails.direction === 'CREDIT' ? 'From' : 'To'
+          }}</span>
+          <span class="font-medium">
+            {{
+              transactionDetails.direction === 'CREDIT'
+                ? transactionDetails.senderAccountName
+                : transactionDetails.receiverAccountName
+            }}
+          </span>
         </div>
 
         <div class="flex justify-between text-sm">
-          <span class="text-surface-400">Effective Date</span>
-          <span class="font-medium">{{ formatDate(transactionDetails.effectiveDate) }}</span>
+          <span class="text-surface-400">Balance before</span>
+          <span class="font-medium">
+            {{
+              (transactionDetails.balanceBefore / 100).toLocaleString('en-US', {
+                style: 'currency',
+                currency: transactionDetails.currency,
+              })
+            }}
+          </span>
         </div>
 
         <div class="flex justify-between text-sm">
-          <span class="text-surface-400">Created At</span>
-          <span class="font-medium">{{ formatDate(transactionDetails.createdAt) }}</span>
+          <span class="text-surface-400">Balance after</span>
+          <span class="font-medium">
+            {{
+              (transactionDetails.balanceAfter / 100).toLocaleString('en-US', {
+                style: 'currency',
+                currency: transactionDetails.currency,
+              })
+            }}
+          </span>
         </div>
-      </div>
 
-      <Divider />
-
-      <!-- Status History -->
-      <div class="flex flex-col gap-3">
-        <h2 class="font-semibold text-surface-700">Status History</h2>
-
-        <div
-          v-for="entry in transactionDetails.statusHistory"
-          :key="entry.id"
-          class="flex items-start justify-between text-sm py-2 border-b border-surface-100 last:border-0"
-        >
-          <div class="flex flex-col gap-1">
-            <Tag :value="entry.status" :severity="statusSeverity(entry.status)" />
-            <span class="text-surface-400 text-xs mt-1">{{ entry.note }}</span>
-          </div>
-          <span class="text-surface-400 text-xs">{{ formatDate(entry.changedAt) }}</span>
+        <div class="flex justify-between text-sm">
+          <span class="text-surface-400">Posted at</span>
+          <span class="font-medium">{{ formatDate(transactionDetails.postedAt) }}</span>
         </div>
       </div>
     </template>
   </div>
-  <!-- </main> -->
 </template>
