@@ -1,10 +1,6 @@
 import { ref } from 'vue'
 
-const isDark = ref(
-  localStorage.getItem('theme')
-    ? localStorage.getItem('theme') === 'dark'
-    : window.matchMedia('(prefers-color-scheme: dark)').matches
-)
+const isDark = ref(localStorage.getItem('theme') === 'dark')
 
 document.documentElement.classList.toggle('dark', isDark.value)
 
