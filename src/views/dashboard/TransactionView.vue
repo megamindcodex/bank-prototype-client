@@ -29,7 +29,7 @@ onMounted(handle_getTransactionHistoriesRequest)
 </script>
 
 <template>
-  <main class="w-full max-w-xl mx-auto py-4">
+  <main class="w-full max-w-xl mx-auto min-h-screen pt-4 pb-24 md:pb-8">
     <div class="flex items-center gap-3 px-4 pb-2">
       <button
         type="button"

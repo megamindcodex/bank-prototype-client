@@ -44,7 +44,7 @@ onMounted(loadTransactionDetails)
 
 <template>
   <div
-    class="w-full p-4 flex flex-col gap-6 max-w-2xl bg-white dark:bg-[--p-surface-800] rounded-xl"
+    class="w-full p-4 pb-24 md:pb-8 flex flex-col gap-6 max-w-2xl bg-white dark:bg-[--p-surface-800] rounded-xl"
   >
     <div class="flex items-center gap-3">
       <button

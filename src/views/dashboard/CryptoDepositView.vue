@@ -44,7 +44,7 @@ function handleBack() {
 </script>
 
 <template>
-  <main class="w-full max-w-xl mx-auto pb-10">
+  <main class="w-full max-w-xl mx-auto min-h-screen pb-24 md:pb-8">
     <div class="flex items-center gap-3 px-4 pt-4 pb-2">
       <button
         type="button"

@@ -32,7 +32,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <main class="w-full pb-24 md:pb-8">
+  <main class="w-full min-h-screen pb-24 md:pb-8">
     <SkeletonDashboard v-if="isLoading" />
 
     <div v-else class="flex flex-col gap-4">

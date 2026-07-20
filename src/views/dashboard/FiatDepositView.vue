@@ -12,7 +12,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <main class="p-6">
+  <main class="p-6 min-h-screen pb-24 md:pb-8">
     <!-- <h1 class="text-2xl font-semibold">Fiat Deposit</h1>
     <p class="text-mist-400 mt-2 text-sm">Fund your account using a bank card or bank transfer.</p> -->
 

@@ -149,7 +149,7 @@ async function handleTransfer() {
 </script>
 
 <template>
-  <div class="w-full max-w-xl mx-auto flex flex-col gap-2">
+  <div class="w-full max-w-xl mx-auto min-h-screen flex flex-col gap-2 pb-24 md:pb-8">
     <div class="flex items-center gap-3 px-1">
       <button
         type="button"

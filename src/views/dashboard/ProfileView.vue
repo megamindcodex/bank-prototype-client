@@ -78,7 +78,7 @@ async function handleLogout() {
       </button>
       <h1 class="text-base font-bold text-primary">Profile</h1>
     </div>
-    <div class="w-full flex flex-col gap-6 p-6 pb-10 max-w-lg">
+    <div class="w-full flex flex-col gap-6 p-6 pb-24 md:pb-8 max-w-lg">
       <!-- Avatar + Name -->
       <div class="w-full flex flex-col items-center gap-3 pt-4">
         <Avatar :label="initials" shape="circle" size="xlarge" />
