@@ -2,6 +2,7 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
+import { useCurrencyInput } from 'vue-currency-input'
 import { useAccountStore } from '@/stores/accountStore'
 import { useErrorHandler } from '@/composables/useErrorHandler'
 import { useFormValidation } from '@/composables/useFormValidation'
@@ -46,10 +47,17 @@ onMounted(async () => {
 })
 
 const receiverAccountNumber = ref('')
-const amountInput = ref('')
 const narration = ref('')
 const isLoading = ref(false)
 const showReviewSheet = ref(false)
+
+const { inputRef: amountInputRef, numberValue: amount } = useCurrencyInput({
+  currency: 'USD',
+  currencyDisplay: 'hidden',
+  precision: 2,
+  autoDecimalDigits: false,
+  hideGroupingSeparatorOnFocus: false,
+})
 
 const isCheckingRecipient = ref(false)
 const isRecipientVerified = ref(false)
@@ -57,8 +65,7 @@ const recipientMessage = ref('')
 const recipientMessageSeverity = ref('')
 let recipientCheckTimeout = null
 
-const amount = computed(() => (amountInput.value ? Number(amountInput.value) : null))
-const isFormFiledEmpty = computed(() => !receiverAccountNumber.value || !amountInput.value)
+const isFormFiledEmpty = computed(() => !receiverAccountNumber.value || !amount.value)
 
 async function handleVerifyRecipientAccount(accountNo) {
   isCheckingRecipient.value = true
@@ -251,7 +258,7 @@ async function handleTransfer() {
             <div class="flex items-baseline gap-1">
               <span class="text-[22px] font-bold text-surface-400">$</span>
               <input
-                v-model="amountInput"
+                ref="amountInputRef"
                 type="text"
                 inputmode="decimal"
                 placeholder="0.00"
@@ -275,6 +282,7 @@ async function handleTransfer() {
         v-model:visible="showReviewSheet"
         :from-account="fromAccount"
         :receiver-account-number="receiverAccountNumber"
+        :receiver-account-name="recipientMessage"
         :amount="amount"
         :narration="narration"
         :loading="isLoading"

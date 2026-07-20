@@ -6,6 +6,7 @@ const visible = defineModel('visible', { type: Boolean, default: false })
 const props = defineProps({
   fromAccount: { type: Object, default: null },
   receiverAccountNumber: { type: String, default: '' },
+  receiverAccountName: { type: String, default: '' },
   amount: { type: Number, default: null },
   narration: { type: String, default: '' },
   loading: { type: Boolean, default: false },
@@ -43,7 +44,8 @@ const centsAmount = computed(() => {
         <i class="pi pi-user text-2xl"></i>
       </span>
       <p class="text-xs font-bold uppercase tracking-wide text-surface-500">Sending to</p>
-      <p class="text-base font-bold text-primary">Account {{ maskedReceiver }}</p>
+      <p class="text-base font-bold text-primary">{{ receiverAccountName }}</p>
+      <p class="text-sm text-surface-500">Account {{ maskedReceiver }}</p>
     </div>
 
     <p class="text-center text-[40px] font-bold text-primary mb-6 leading-none">
@@ -54,6 +56,10 @@ const centsAmount = computed(() => {
       <div class="flex items-center justify-between gap-3">
         <span class="text-sm text-surface-500">From</span>
         <span class="text-sm font-semibold text-right">{{ fromAccount?.name }}</span>
+      </div>
+      <div class="flex items-center justify-between gap-3">
+        <span class="text-sm text-surface-500">To name</span>
+        <span class="text-sm font-semibold text-right">{{ receiverAccountName }}</span>
       </div>
       <div class="flex items-center justify-between gap-3">
         <span class="text-sm text-surface-500">To account</span>

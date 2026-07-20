@@ -2,6 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRoute, useRouter } from 'vue-router'
+import { useCurrencyInput } from 'vue-currency-input'
 import Button from 'primevue/button'
 import RadioButton from 'primevue/radiobutton'
 import ProgressSpinner from 'primevue/progressspinner'
@@ -31,8 +32,15 @@ const { errors, validate, setError } = useFormValidation(withdrawSchema)
 
 const isLoading = ref(true)
 const isSubmitting = ref(false)
-const amountInput = ref('')
 const fromAccountNo = ref(null)
+
+const { inputRef: amountInputRef, numberValue: amount } = useCurrencyInput({
+  currency: 'USD',
+  currencyDisplay: 'hidden',
+  precision: 2,
+  autoDecimalDigits: false,
+  hideGroupingSeparatorOnFocus: false,
+})
 
 const toAccount = computed(() =>
   accounts.value.find((account) => account.accountNo === route.params.accountNumber)
@@ -49,8 +57,6 @@ const fromAccountOptions = computed(() =>
 )
 
 const fromAccount = computed(() => accounts.value.find((account) => account.accountNo === fromAccountNo.value))
-
-const amount = computed(() => (amountInput.value ? Number(amountInput.value) : null))
 
 const formattedBalance = computed(() =>
   fromAccount.value
@@ -172,7 +178,7 @@ async function handleDeposit() {
             <div class="flex items-baseline gap-1">
               <span class="text-[22px] font-bold text-surface-400">$</span>
               <input
-                v-model="amountInput"
+                ref="amountInputRef"
                 type="text"
                 inputmode="decimal"
                 placeholder="0.00"
@@ -194,7 +200,7 @@ async function handleDeposit() {
           size="large"
           class="w-full rounded-full! mt-2"
           :loading="isSubmitting"
-          :disabled="!amountInput || !fromAccountNo"
+          :disabled="!amount || !fromAccountNo"
         >
           <template #icon>
             <IconPlus :size="16" />

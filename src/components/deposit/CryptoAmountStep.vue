@@ -1,5 +1,6 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
+import { useCurrencyInput } from 'vue-currency-input'
 import { mockCryptoCurrencies } from '@/data/mockCryptoCurrencies'
 import { IconEth, IconBnb, IconUsdt, IconUsdc } from '@/components/icons'
 
@@ -13,6 +14,18 @@ defineProps({
 defineEmits(['proceed'])
 
 const iconComponents = { ETH: IconEth, BNB: IconBnb, USDT: IconUsdt, USDC: IconUsdc }
+
+const { inputRef: amountInputRef, numberValue: usdNumberValue } = useCurrencyInput({
+  currency: 'USD',
+  currencyDisplay: 'hidden',
+  precision: 2,
+  autoDecimalDigits: false,
+  hideGroupingSeparatorOnFocus: false,
+})
+
+watch(usdNumberValue, (value) => {
+  usdAmount.value = value != null ? String(value) : ''
+})
 
 const open = ref(false)
 
@@ -29,7 +42,7 @@ function select(option) {
       <div class="flex items-baseline gap-1">
         <span class="text-[26px] font-bold text-primary">$</span>
         <input
-          v-model="usdAmount"
+          ref="amountInputRef"
           type="text"
           inputmode="decimal"
           placeholder="0.00"

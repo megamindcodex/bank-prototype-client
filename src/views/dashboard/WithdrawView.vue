@@ -2,6 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRoute, useRouter } from 'vue-router'
+import { useCurrencyInput } from 'vue-currency-input'
 import Button from 'primevue/button'
 import ProgressSpinner from 'primevue/progressspinner'
 import { IconChevronLeft, IconArrowUpLeft } from '@/components/icons'
@@ -23,15 +24,20 @@ const { errors, validate, setError } = useFormValidation(withdrawSchema)
 
 const isLoading = ref(true)
 const isSubmitting = ref(false)
-const amountInput = ref('')
+
+const { inputRef: amountInputRef, numberValue: amount } = useCurrencyInput({
+  currency: 'USD',
+  currencyDisplay: 'hidden',
+  precision: 2,
+  autoDecimalDigits: false,
+  hideGroupingSeparatorOnFocus: false,
+})
 
 const fromAccount = computed(() =>
   accounts.value.find((account) => account.accountNo === route.params.accountNumber)
 )
 // Withdrawals always land in the Checking account — there's no destination picker.
 const toAccount = computed(() => accounts.value.find((account) => account.accountType === 'CHECKING'))
-
-const amount = computed(() => (amountInput.value ? Number(amountInput.value) : null))
 
 const formattedBalance = computed(() =>
   fromAccount.value
@@ -127,7 +133,7 @@ async function handleWithdraw() {
             <div class="flex items-baseline gap-1">
               <span class="text-[22px] font-bold text-surface-400">$</span>
               <input
-                v-model="amountInput"
+                ref="amountInputRef"
                 type="text"
                 inputmode="decimal"
                 placeholder="0.00"
@@ -149,7 +155,7 @@ async function handleWithdraw() {
           size="large"
           class="w-full rounded-full! mt-2"
           :loading="isSubmitting"
-          :disabled="!amountInput"
+          :disabled="!amount"
         >
           <template #icon>
             <IconArrowUpLeft :size="16" />
