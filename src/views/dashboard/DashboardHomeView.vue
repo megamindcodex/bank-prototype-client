@@ -14,13 +14,14 @@ const isLoading = ref(true)
 const { handleError } = useErrorHandler()
 
 const accountStore = useAccountStore()
-const { getAccountsRequest, getTransactionHistoriesRequest, getPortfolioSummaryRequest } = accountStore
+const { getAccountsRequest, getTransactionHistoriesRequest, getPortfolioSummaryRequest } =
+  accountStore
 const { transactionHistories } = storeToRefs(accountStore)
 
 onMounted(async () => {
   try {
     await getAccountsRequest()
-    await getTransactionHistoriesRequest({ limit: 5 })
+    await getTransactionHistoriesRequest({ limit: 10 })
     await getPortfolioSummaryRequest()
   } catch (err) {
     handleError(err)

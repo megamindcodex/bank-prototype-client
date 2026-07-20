@@ -1,12 +1,30 @@
 <script setup>
-import { IconDollar, IconArrowUpLeft, IconTransfer } from '@/components/icons'
+import { ref } from 'vue'
+import { IconDollar, IconArrowUpLeft, IconTransfer, IconRefresh } from '@/components/icons'
 import { useTransactionDescription } from '@/composables/useTransactionDescription'
+import { useAccountStore } from '@/stores/accountStore'
+import { useErrorHandler } from '@/composables/useErrorHandler'
 
 defineProps({
   transactions: { type: Array, default: () => [] },
 })
 
 const { getTransactionDescription } = useTransactionDescription()
+const { getTransactionHistoriesRequest } = useAccountStore()
+const { handleError } = useErrorHandler()
+
+const isReloading = ref(false)
+
+async function handleReload() {
+  isReloading.value = true
+  try {
+    await getTransactionHistoriesRequest({ limit: 10 })
+  } catch (err) {
+    handleError(err)
+  } finally {
+    isReloading.value = false
+  }
+}
 
 const typeIcon = {
   DEPOSIT: IconDollar,
@@ -28,9 +46,20 @@ function formatAmount(trx) {
   <section class="px-4 pt-4">
     <div class="flex items-center justify-between mb-2.5">
       <h2 class="text-sm font-bold text-primary">Recent transactions</h2>
-      <RouterLink to="/dashboard/transactions" class="text-xs font-semibold text-primary-hover hover:underline">
-        See all
-      </RouterLink>
+      <div class="flex items-center gap-3">
+        <RouterLink to="/dashboard/transactions" class="text-xs font-semibold text-primary-hover hover:underline">
+          See all
+        </RouterLink>
+        <button
+          type="button"
+          class="text-primary disabled:opacity-50"
+          aria-label="Reload recent transactions"
+          :disabled="isReloading"
+          @click="handleReload"
+        >
+          <IconRefresh :size="14" :class="{ 'animate-spin': isReloading }" />
+        </button>
+      </div>
     </div>
 
     <div v-if="transactions.length > 0" class="bg-white dark:bg-[--p-surface-800] rounded-lg shadow-sm overflow-hidden">

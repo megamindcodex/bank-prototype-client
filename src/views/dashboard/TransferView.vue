@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
 import { useAccountStore } from '@/stores/accountStore'
@@ -22,7 +22,8 @@ const steps = [
 const router = useRouter()
 const accountStore = useAccountStore()
 const { accounts } = storeToRefs(accountStore)
-const { getAccountsRequest, checkSufficientBalance, transferRequest } = accountStore
+const { getAccountsRequest, checkSufficientBalance, transferRequest, getAccountNameRequest } =
+  accountStore
 
 const { handleError } = useErrorHandler()
 const { errors, validate, setError } = useFormValidation(transferSchema)
@@ -50,8 +51,42 @@ const narration = ref('')
 const isLoading = ref(false)
 const showReviewSheet = ref(false)
 
+const isCheckingRecipient = ref(false)
+const isRecipientVerified = ref(false)
+const recipientMessage = ref('')
+const recipientMessageSeverity = ref('')
+let recipientCheckTimeout = null
+
 const amount = computed(() => (amountInput.value ? Number(amountInput.value) : null))
 const isFormFiledEmpty = computed(() => !receiverAccountNumber.value || !amountInput.value)
+
+async function handleVerifyRecipientAccount(accountNo) {
+  isCheckingRecipient.value = true
+  try {
+    const { accountName } = await getAccountNameRequest(accountNo)
+    recipientMessage.value = accountName
+    recipientMessageSeverity.value = 'success'
+    isRecipientVerified.value = true
+  } catch (err) {
+    recipientMessage.value = err?.message ?? 'Account not found.'
+    recipientMessageSeverity.value = 'error'
+    isRecipientVerified.value = false
+  } finally {
+    isCheckingRecipient.value = false
+  }
+}
+
+watch(receiverAccountNumber, (value) => {
+  isRecipientVerified.value = false
+  recipientMessage.value = ''
+  recipientMessageSeverity.value = ''
+
+  clearTimeout(recipientCheckTimeout)
+
+  if (!value) return
+
+  recipientCheckTimeout = setTimeout(() => handleVerifyRecipientAccount(value), 600)
+})
 
 function applyValidationErrors(issues) {
   // Maps server-side validation issues directly to form field errors by path name.
@@ -180,6 +215,14 @@ async function handleTransfer() {
           <span v-if="errors.receiverAccountNumber" class="text-sm text-red-500 px-1">
             {{ errors.receiverAccountNumber }}
           </span>
+          <Message
+            v-if="recipientMessageSeverity"
+            :severity="recipientMessageSeverity"
+            :closable="false"
+            class="!rounded-none"
+          >
+            <span class="text-sm">{{ recipientMessage }}</span>
+          </Message>
         </div>
 
         <div
@@ -224,7 +267,7 @@ async function handleTransfer() {
           label="Continue"
           size="large"
           class="rounded-full! mt-2"
-          :disabled="isFormFiledEmpty"
+          :disabled="isFormFiledEmpty || !isRecipientVerified"
         />
       </form>
 

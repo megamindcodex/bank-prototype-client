@@ -10,7 +10,13 @@ import TabPanel from 'primevue/tabpanel'
 import Button from 'primevue/button'
 import ProgressSpinner from 'primevue/progressspinner'
 import Dialog from 'primevue/dialog'
-import { IconChevronLeft, IconSend, IconPlus, IconArrowUpLeft } from '@/components/icons'
+import {
+  IconChevronLeft,
+  IconSend,
+  IconPlus,
+  IconArrowUpLeft,
+  IconRefresh,
+} from '@/components/icons'
 import AccountSummaryCard from '@/components/account-detail/AccountSummaryCard.vue'
 import AccountTransactionsList from '@/components/account-detail/AccountTransactionsList.vue'
 import { useAccountStore } from '@/stores/accountStore'
@@ -36,6 +42,7 @@ function accountLabel(account) {
 }
 
 const isLoading = ref(true)
+const isReloading = ref(false)
 const isLoanDialogVisible = ref(false)
 const isLoanCheckLoading = ref(false)
 const activeAccountNo = ref(route.params.accountNumber ?? null)
@@ -63,6 +70,17 @@ function selectAccount(accountNo) {
   activeAccountNo.value = accountNo
 }
 
+async function handleReload() {
+  isReloading.value = true
+  try {
+    await getTransactionHistoriesRequest({ limit: 10 })
+  } catch (err) {
+    handleError(err)
+  } finally {
+    isReloading.value = false
+  }
+}
+
 onMounted(async () => {
   try {
     if (!accounts.value.length) {
@@ -80,25 +98,37 @@ onMounted(async () => {
 
 <template>
   <main class="w-full max-w-xl mx-auto pb-10">
-    <div class="flex items-center gap-3 px-4 pt-4 pb-2">
+    <div class="flex items-center justify-between px-4 pt-4 pb-2">
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          class="w-9 h-9 rounded-full bg-white dark:bg-[--p-surface-800] border border-surface-200 flex items-center justify-center text-primary shrink-0"
+          aria-label="Go back"
+          @click="router.back()"
+        >
+          <IconChevronLeft :size="18" />
+        </button>
+        <h1 v-if="activeAccount" class="text-base font-bold text-primary truncate">
+          {{ accountLabel(activeAccount) }} Account
+        </h1>
+      </div>
+
       <button
         type="button"
-        class="w-9 h-9 rounded-full bg-white dark:bg-[--p-surface-800] border border-surface-200 flex items-center justify-center text-primary shrink-0"
-        aria-label="Go back"
-        @click="router.back()"
+        class="w-9 h-9 rounded-full bg-white dark:bg-[--p-surface-800] border border-surface-200 flex items-center justify-center text-primary shrink-0 disabled:opacity-50"
+        aria-label="Reload transactions"
+        :disabled="isReloading"
+        @click="handleReload"
       >
-        <IconChevronLeft :size="18" />
+        <IconRefresh :size="16" :class="{ 'animate-spin': isReloading }" />
       </button>
-      <h1 v-if="activeAccount" class="text-base font-bold text-primary truncate">
-        {{ accountLabel(activeAccount) }} Account
-      </h1>
     </div>
 
     <div v-if="isLoading" class="flex justify-center py-12">
       <ProgressSpinner />
     </div>
 
-    <Tabs v-else-if="activeAccount" :value="activeAccountNo" @update:value="selectAccount" class="px-4">
+    <Tabs v-else-if="activeAccount" :value="activeAccountNo" @update:value="selectAccount">
       <TabList>
         <Tab v-for="account in accounts" :key="account.accountNo" :value="account.accountNo">
           {{ accountLabel(account) }}
@@ -154,7 +184,7 @@ onMounted(async () => {
 
               <Button
                 v-if="account.accountType === 'CHECKING'"
-                label="Fund Account"
+                label="Fund"
                 outlined
                 class="flex-1 rounded-none!"
                 size="large"
@@ -185,8 +215,15 @@ onMounted(async () => {
       </TabPanels>
     </Tabs>
 
-    <Dialog v-model:visible="isLoanDialogVisible" modal header="Apply for a loan" :style="{ width: '22rem' }">
-      <p class="text-sm text-surface-600">Not eligible for any loan at the moment. Check again later.</p>
+    <Dialog
+      v-model:visible="isLoanDialogVisible"
+      modal
+      header="Apply for a loan"
+      :style="{ width: '22rem' }"
+    >
+      <p class="text-sm text-surface-600">
+        Not eligible for any loan at the moment. Check again later.
+      </p>
     </Dialog>
   </main>
 </template>

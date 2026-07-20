@@ -38,6 +38,12 @@ export const useAccountStore = defineStore('account', () => {
     portfolioSummary.value = res.data
   }
 
+  async function reloadDashboardRequest() {
+    await getAccountsRequest()
+    await getTransactionHistoriesRequest({ limit: 10 })
+    await getPortfolioSummaryRequest()
+  }
+
 
 
   function checkSufficientBalance(accountNo, amount) {
@@ -54,6 +60,11 @@ export const useAccountStore = defineStore('account', () => {
     }
 
     return null
+  }
+
+  async function getAccountNameRequest(accountNo) {
+    const res = await http.get(`/accounts/${accountNo}/name`)
+    return res.data
   }
 
   async function transferRequest(payload) {
@@ -79,5 +90,5 @@ export const useAccountStore = defineStore('account', () => {
     portfolioSummary.value = null
   }
 
-  return { accounts, transactionHistories, totalTransactions, transactionDetails, accountSummaries, portfolioSummary, getAccountsRequest, getTransactionHistoriesRequest, getTransactionDetailsRequest, getAccountSummaryRequest, getPortfolioSummaryRequest, checkSufficientBalance, transferRequest, withdrawRequest, $reset }
+  return { accounts, transactionHistories, totalTransactions, transactionDetails, accountSummaries, portfolioSummary, getAccountsRequest, getTransactionHistoriesRequest, getTransactionDetailsRequest, getAccountSummaryRequest, getPortfolioSummaryRequest, reloadDashboardRequest, getAccountNameRequest, checkSufficientBalance, transferRequest, withdrawRequest, $reset }
 })

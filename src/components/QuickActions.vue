@@ -19,7 +19,7 @@ const router = useRouter()
       </template>
     </Button>
     <Button
-      label="Fund Account"
+      label="Fund"
       outlined
       class="flex-1 rounded-none!"
       size="large"
