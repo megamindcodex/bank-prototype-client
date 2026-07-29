@@ -11,12 +11,12 @@ const stats = [
   <section id="about" class="py-24 px-6">
     <div class="max-w-5xl mx-auto flex flex-col gap-14">
       <div class="max-w-2xl flex flex-col gap-4">
-        <h2 class="text-3xl font-bold">About Us</h2>
-        <p class="text-base leading-relaxed text-muted">
-          Anik Group Credit Union is a member-owned financial cooperative built around a common
-          bond — everyone who joins shares a connection to the Anik Group community. Every
-          account holder is a part-owner, and profits are returned to members, not paid out to
-          outside shareholders.
+        <!-- <h2 class="text-3xl font-bold">About Us</h2> -->
+        <p class="text-xl font-semibold leading-relaxed text-muted">
+          Anik Group Credit Union is a member-owned financial cooperative built around a common bond
+          — everyone who joins shares a connection to the Anik Group community. Every account holder
+          is a part-owner, and profits are returned to members, not paid out to outside
+          shareholders.
         </p>
       </div>
 

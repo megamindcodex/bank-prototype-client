@@ -4,16 +4,19 @@ const services = [
     title: 'Savings Account',
     desc: 'Competitive APY, no minimum balance',
     banner: 'bg-gradient-to-br from-primary/60 to-primary',
+    imgUrl: '@/assets/images/savings-img.jpg',
   },
   {
     title: 'Checking Account',
     desc: 'No monthly fees, free debit card',
     banner: 'bg-gradient-to-br from-primary to-primary-hover',
+    imgUrl: '@/assets/images/pexels-kampus-8201204.jpg',
   },
   {
     title: 'Crypto Investment',
     desc: 'Member-guided digital asset accounts',
     banner: 'bg-gradient-to-br from-teal-400 to-emerald-600',
+    imgUrl: '@/assets/images/crypto-investment.jpg',
   },
 ]
 </script>
