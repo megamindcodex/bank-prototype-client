@@ -1,9 +1,11 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
-import { IconEye, IconEyeSlash, IconCopy } from '@/components/icons'
+import { IconEye, IconEyeSlash, IconCopy, IconWarnSquare } from '@/components/icons'
 import { useAccountStore } from '@/stores/accountStore'
 import { useErrorHandler } from '@/composables/useErrorHandler'
+
+import Badge from 'primevue/badge'
 
 const props = defineProps({
   account: { type: Object, required: true },
@@ -21,7 +23,32 @@ const accountTypeLabels = {
   LOAN: 'Loan',
 }
 
-const accountLabel = computed(() => accountTypeLabels[props.account.accountType] ?? props.account.accountType)
+// const accountStatusBadges = {
+//   ACTIVE: 'p-badge-bg-teal-500/15 p-badge-text-teal-600',
+//   INACTIVE: 'p-badge-bg-surface-200 p-badge-text-surface-500',
+//   CLOSED: 'p-badge-bg-red-500/15 p-badge-text-red-600',
+// }
+
+const accountStatusBadges = {
+  ACTIVE: {
+    text: 'ACTIVE',
+    textColor: '#0f766e',
+    bg: 'rgba(20,184,166,0.15)',
+  },
+  FLAGGED: {
+    text: 'FLAGGED',
+    textColor: '#ca8a04',
+    bg: 'rgba(234,179,8,0.15)',
+  },
+  FROZEN: {
+    text: 'SUSPENDED',
+    textColor: '#dc2626',
+    bg: 'rgba(239,68,68,0.15)',
+  },
+}
+const accountLabel = computed(
+  () => accountTypeLabels[props.account.accountType] ?? props.account.accountType
+)
 
 const isRevealed = ref(false)
 const isCopied = ref(false)
@@ -80,24 +107,39 @@ onMounted(async () => {
 
 <template>
   <div class="px-5 py-6 border-b border-surface-200">
-    <div class="flex items-start justify-between gap-3">
-      <div>
+    <div class="flex flex-col items-start justify-between gap-3">
+      <div class="flex w-full justify-between">
         <p class="text-xs font-semibold uppercase tracking-wide text-surface-500">
           {{ accountLabel }}
         </p>
-        <p
-          class="text-[34px] font-bold leading-tight mt-1.5"
-          :class="account.balance < 0 ? 'text-red-600' : 'text-primary'"
-        >
-          {{ formattedBalance }}
-        </p>
+        <Badge
+          :value="accountStatusBadges[account.status].text"
+          :style="{
+            background: accountStatusBadges[account.status].bg,
+            color: accountStatusBadges[account.status].textColor,
+          }"
+        />
       </div>
-      <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-teal-500/15 text-teal-600 shrink-0">
-        {{ account.status }}
-      </span>
+      <p
+        class="text-[34px] font-bold leading-tight mt-1.5"
+        :class="account.balance < 0 ? 'text-red-600' : 'text-primary'"
+      >
+        {{ formattedBalance }}
+      </p>
     </div>
 
     <div class="h-px bg-surface-200 my-4"></div>
+
+    <div v-if="account.status === 'FROZEN'" class="flex flex-col w-full">
+      <Message severity="error" variant="simple" size="small" class="w-full">
+        <template #icon>
+          <IconWarnSquare />
+        </template>
+        <span class="text-sm">transfer operations suspended in this account</span>
+      </Message>
+      <span class="text-[10px] text-red-500">chat customer support to appeal if this is wrong</span>
+    </div>
+    <div v-if="account.status === 'FROZEN'" class="h-px bg-surface-200 my-4"></div>
 
     <div class="grid grid-cols-2 gap-x-3 gap-y-3.5">
       <div>
@@ -130,14 +172,18 @@ onMounted(async () => {
       </div>
 
       <div>
-        <label class="block text-[11px] font-semibold uppercase tracking-wide text-surface-500 mb-0.5">
+        <label
+          class="block text-[11px] font-semibold uppercase tracking-wide text-surface-500 mb-0.5"
+        >
           Currency
         </label>
         <span class="text-sm font-semibold">{{ account.currency }}</span>
       </div>
 
       <div>
-        <label class="block text-[11px] font-semibold uppercase tracking-wide text-surface-500 mb-0.5">
+        <label
+          class="block text-[11px] font-semibold uppercase tracking-wide text-surface-500 mb-0.5"
+        >
           Opened
         </label>
         <span class="text-sm font-semibold">{{ openedDate }}</span>
@@ -146,13 +192,17 @@ onMounted(async () => {
 
     <div class="flex gap-6 mt-4">
       <div>
-        <label class="block text-[11px] font-semibold uppercase tracking-wide text-surface-500 mb-0.5">
+        <label
+          class="block text-[11px] font-semibold uppercase tracking-wide text-surface-500 mb-0.5"
+        >
           Money in
         </label>
         <span class="text-[15px] font-bold text-green-600">{{ formattedMoneyIn }}</span>
       </div>
       <div>
-        <label class="block text-[11px] font-semibold uppercase tracking-wide text-surface-500 mb-0.5">
+        <label
+          class="block text-[11px] font-semibold uppercase tracking-wide text-surface-500 mb-0.5"
+        >
           Money out
         </label>
         <span class="text-[15px] font-bold text-red-600">{{ formattedMoneyOut }}</span>
