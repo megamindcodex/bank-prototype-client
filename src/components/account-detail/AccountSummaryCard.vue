@@ -135,7 +135,7 @@ onMounted(async () => {
         <template #icon>
           <IconWarnSquare />
         </template>
-        <span class="text-sm">transfer operations suspended in this account</span>
+        <span class="text-[11px] sm:text-sm">transfer operations suspended in this account</span>
       </Message>
       <span class="text-[10px] text-red-500">chat customer support to appeal if this is wrong</span>
     </div>
