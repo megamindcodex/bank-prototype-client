@@ -4,6 +4,7 @@ import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
 import { useCurrencyInput } from 'vue-currency-input'
 import { useAccountStore } from '@/stores/accountStore'
+import { useUserStore } from '@/stores/userStore'
 import { useErrorHandler } from '@/composables/useErrorHandler'
 import { useFormValidation } from '@/composables/useFormValidation'
 import { transferSchema } from '@/schemas/transferSchema'
@@ -25,6 +26,30 @@ const accountStore = useAccountStore()
 const { accounts } = storeToRefs(accountStore)
 const { getAccountsRequest, checkSufficientBalance, transferRequest, getAccountNameRequest } =
   accountStore
+const { userData } = storeToRefs(useUserStore())
+
+const hasReachedWeeklyLimit = computed(() => userData.value?.weeklyRemainingLimit === 0)
+const hasReachedDailyLimit = computed(() => userData.value?.dailyRemainingLimit === 0)
+const hasReachedTransferLimit = computed(
+  () => hasReachedWeeklyLimit.value || hasReachedDailyLimit.value
+)
+
+const limitGuardMessage = computed(() => {
+  const user = userData.value
+  if (!user) return ''
+
+  if (hasReachedWeeklyLimit.value) {
+    const resetAt = user.weeklyLimitResetAt
+    return `You've reached your weekly transfer limit.${resetAt ? ` It resets ${new Date(resetAt).toLocaleString()}.` : ''}`
+  }
+
+  if (hasReachedDailyLimit.value) {
+    const resetAt = user.dailyLimitResetAt
+    return `You've reached your daily transfer limit.${resetAt ? ` It resets ${new Date(resetAt).toLocaleString()}.` : ''}`
+  }
+
+  return ''
+})
 
 const { handleError } = useErrorHandler()
 const { errors, validate, setError } = useFormValidation(transferSchema)
@@ -65,6 +90,8 @@ const recipientMessage = ref('')
 const recipientMessageSeverity = ref('')
 let recipientCheckTimeout = null
 
+const limitErrorMessage = ref('')
+
 const isFormFiledEmpty = computed(() => !receiverAccountNumber.value || !amount.value)
 
 async function handleVerifyRecipientAccount(accountNo) {
@@ -101,6 +128,8 @@ function applyValidationErrors(issues) {
 }
 
 function handleContinue() {
+  if (hasReachedTransferLimit.value) return
+
   if (
     !validate({
       receiverAccountNumber: receiverAccountNumber.value,
@@ -126,6 +155,8 @@ async function handleTransfer() {
     amount: toCents(amount.value),
   }
 
+  limitErrorMessage.value = ''
+
   try {
     isLoading.value = true
     const result = await transferRequest(payload)
@@ -141,6 +172,8 @@ async function handleTransfer() {
     else if (code === 'INSUFFICIENT_FUNDS') setError('amount', err?.message)
     else if (code === 'SELF_TRANSFER_NOT_ALLOWED' || code === 'ACCOUNT_NOT_FOUND')
       setError('receiverAccountNumber', err?.message)
+    else if (code === 'DAILY_LIMIT_EXCEEDED' || code === 'WEEKLY_LIMIT_EXCEEDED')
+      limitErrorMessage.value = err?.message
     else handleError(err)
   } finally {
     isLoading.value = false
@@ -267,6 +300,14 @@ async function handleTransfer() {
             </div>
           </div>
           <span v-if="errors.amount" class="text-sm text-red-500 px-1">{{ errors.amount }}</span>
+          <Message
+            v-if="limitGuardMessage || limitErrorMessage"
+            severity="warn"
+            :closable="false"
+            class="!rounded-none [--p-message-warn-background:#fff7ed] [--p-message-warn-border-color:#fed7aa] [--p-message-warn-color:#c2410c] dark:[--p-message-warn-background:rgba(249,115,22,0.16)] dark:[--p-message-warn-border-color:rgba(194,65,12,0.4)] dark:[--p-message-warn-color:#fb923c]"
+          >
+            <span class="text-sm">{{ limitGuardMessage || limitErrorMessage }}</span>
+          </Message>
         </div>
 
         <Button
@@ -274,7 +315,7 @@ async function handleTransfer() {
           label="Continue"
           size="large"
           class="rounded-full! mt-2"
-          :disabled="isFormFiledEmpty || !isRecipientVerified"
+          :disabled="isFormFiledEmpty || !isRecipientVerified || hasReachedTransferLimit"
         />
       </form>
 

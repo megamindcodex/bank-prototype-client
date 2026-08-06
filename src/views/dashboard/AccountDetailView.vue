@@ -10,6 +10,7 @@ import TabPanel from 'primevue/tabpanel'
 import Button from 'primevue/button'
 import ProgressSpinner from 'primevue/progressspinner'
 import Dialog from 'primevue/dialog'
+import Message from 'primevue/message'
 import {
   IconChevronLeft,
   IconSend,
@@ -20,6 +21,7 @@ import {
 import AccountSummaryCard from '@/components/account-detail/AccountSummaryCard.vue'
 import AccountTransactionsList from '@/components/account-detail/AccountTransactionsList.vue'
 import { useAccountStore } from '@/stores/accountStore'
+import { useUserStore } from '@/stores/userStore'
 import { useErrorHandler } from '@/composables/useErrorHandler'
 
 const route = useRoute()
@@ -29,6 +31,24 @@ const { handleError } = useErrorHandler()
 const accountStore = useAccountStore()
 const { getAccountsRequest, getTransactionHistoriesRequest } = accountStore
 const { accounts, transactionHistories } = storeToRefs(accountStore)
+const { userData } = storeToRefs(useUserStore())
+
+const transferLimitMessage = computed(() => {
+  const user = userData.value
+  if (!user) return ''
+
+  if (user.weeklyRemainingLimit === 0) {
+    const resetAt = user.weeklyLimitResetAt
+    return `You've reached your weekly transfer limit.${resetAt ? ` It resets ${new Date(resetAt).toLocaleString()}.` : ''}`
+  }
+
+  if (user.dailyRemainingLimit === 0) {
+    const resetAt = user.dailyLimitResetAt
+    return `You've reached your daily transfer limit.${resetAt ? ` It resets ${new Date(resetAt).toLocaleString()}.` : ''}`
+  }
+
+  return ''
+})
 
 const accountTypeLabels = {
   CHECKING: 'Checking',
@@ -123,6 +143,15 @@ onMounted(async () => {
         <IconRefresh :size="16" :class="{ 'animate-spin': isReloading }" />
       </button>
     </div>
+
+    <Message
+      v-if="transferLimitMessage"
+      severity="warn"
+      :closable="false"
+      class="mx-4 mb-2 !rounded-none [--p-message-warn-background:#fff7ed] [--p-message-warn-border-color:#fed7aa] [--p-message-warn-color:#c2410c] dark:[--p-message-warn-background:rgba(249,115,22,0.16)] dark:[--p-message-warn-border-color:rgba(194,65,12,0.4)] dark:[--p-message-warn-color:#fb923c]"
+    >
+      <span class="text-sm">{{ transferLimitMessage }}</span>
+    </Message>
 
     <div v-if="isLoading" class="flex justify-center py-12">
       <ProgressSpinner />
